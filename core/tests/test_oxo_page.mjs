@@ -1,4 +1,4 @@
-// Real-page test of v0.6.0 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
+// Real-page test of v0.6.1 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
 // usage: node core/tests/test_oxo_page.mjs
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -44,6 +44,6 @@ ok(await pg.evaluate(() => document.getElementById('pidx').textContent) === '032
 await pg.evaluate(() => window.ELITA.engine.noteOn(60, 0.9)); await pg.waitForTimeout(800);
 const lv3 = await pg.evaluate(() => window.ELITA.engine.levels()); await pg.evaluate(() => window.ELITA.engine.allOff());
 ok(lv3 && lv3.l > 0.01, 'a built-in patch sounds in the page (peak L ' + (lv3 && lv3.l.toFixed(3)) + ')');
-ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.0', 'version label ver 0.6.0');
+ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.1', 'version label ver 0.6.1');
 ok(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close(); console.log(fail ? fail + ' FAILED' : 'all passed'); process.exit(fail ? 1 : 0);

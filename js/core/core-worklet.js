@@ -1,4 +1,4 @@
-/* ELITA-1 sound engine, AudioWorklet side (v0.5.7b4): runs the Wasm core (core/oxo_core.cpp = the Oxo Synth2 engine, MIT) and nothing else.
+/* ELITA-1 sound engine, AudioWorklet side (v0.6.1): runs the Wasm core (core/oxo_core.cpp = the Oxo Synth2 engine, MIT) and nothing else.
    Messages from the main thread (port.postMessage): {a: [event, ...]} a batch of events, {module} the compiled Wasm module (when it was not passed in processorOptions).
    Back to the main thread (live context only): {st: 1, l, r, m} about 30 times a second: output peaks of the left / right channel since the last message, and a bit mask of the sounding voices.
    event = {k, ...}: k 'p' {i, v} parameter (Synth1 index 0..98 native value, 99 = master volume, v = -9999: the default) / 'tempo' {v} BPM / 'on' {n, vel 1..127} / 'off' {n} / 'sus' {v} sustain pedal /

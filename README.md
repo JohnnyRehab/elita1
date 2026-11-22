@@ -9,9 +9,9 @@
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザー。
 画面は NexusUI.js、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
 
-> **ver 0.6.0（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
+> **ver 0.6.1（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
 
-現在のバージョン: **ver 0.6.0**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
+現在のバージョン: **ver 0.6.1**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
 
 ![ELITA-1](docs/screenshot.png)
 

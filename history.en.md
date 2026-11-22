@@ -6,6 +6,15 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.1 — 2026.11.22
+
+**Imported the updated Oxo Synth2 (commit `dd4a129`).** Only the core swap, the Wasm rebuild and the notices update were done.
+
+- **Core swap:** `core/oxo/` was replaced with the updated files, and `Simd.hpp` was added. The Wasm was rebuilt with the same procedure (the size grew from about 137 KB to about 371 KB). The patch that removes the mutexes was applied again as before.
+- **Sound changes:** CPU load was about 15–25% lighter in local measurements. Levels stay within 1 dB for most patches, but some patches change in high-frequency content or loudness.
+- **Known issue:** the built-in patches `11_grit_stack` and `27_square_pluck` now peak higher (about 1.7 and 1.1). Their volume was not adjusted. The test allows up to 2.0 for these two only.
+- **Notices:** `THIRD_PARTY_NOTICES.md`, `core/NOTICE-OxoSynth2.md` and `core/oxo/LICENSE-OxoSynth2` were updated. The copyright holders are Francois Chabloz, sl23 and Eufex.
+
 ## ver 0.6.0 — 2026.11.21
 
 **The old engine (Tone.js) is removed.** The Oxo Synth2 core is now the only sound engine.

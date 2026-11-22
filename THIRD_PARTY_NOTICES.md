@@ -8,7 +8,7 @@ The ELITA-1 code and documentation are under the MIT License ([LICENSE](LICENSE)
 | --- | --- | --- | --- | --- |
 | NexusUI | 2.1.6 | `js/NexusUI.js`（無改変。npm `nexusui@2.1.6` の `dist/NexusUI.js` と同一） | 著者: Benjamin Taylor（`package.json`。上流に LICENSE ファイルはなく、`"license": "MIT"` の宣言のみ） | https://nexus-js.github.io/ui/ |
 | destyle.css | 2.0.2 | `css/reset.css`（ファイル先頭の表記による） | © 2019 Nicolas Cusan | https://github.com/nicolas-cusan/destyle.css |
-| Oxo Synth2 | `master` のコミット `5bce0fddf930b8bea1d7c9ec09cc08bb8f891e8a`（取得: 2026.11.06） | `core/oxo/`（`EngineCore`。`std::mutex` の 2 か所のみ変更。詳細は `core/NOTICE-OxoSynth2.md`）。ver 0.5.7b4 からの標準のサウンドエンジン | © 2026 Francois Chabloz（`core/oxo/LICENSE-OxoSynth2`） | https://github.com/chab/oxo_synth2 |
+| Oxo Synth2 | `master` のコミット `dd4a1291d602573fac38f180cf9556532097c83b`（2026.11.20。取得: 2026.11.22） | `core/oxo/`（`EngineCore`。`std::mutex` の 2 か所のみ変更。詳細は `core/NOTICE-OxoSynth2.md`）。標準のサウンドエンジン（ver 0.5.7b4 から。ver 0.6.1 で上記のコミットに更新） | © 2026 Francois Chabloz、© 2026 sl23（Windows 版）、© 2026 Eufex（Linux 版）（`core/oxo/LICENSE-OxoSynth2`） | https://github.com/chab/oxo_synth2 |
 | C++ / Wasm ランタイム（libc++ / libc++abi / libunwind / compiler-rt / wasi-libc） | Zig 0.17.1 に同梱のもの | `js/core/oxo_core.wasm` に静的リンク。ライセンス全文は `core/licenses-wasm/` | LLVM Project（Apache-2.0 with LLVM Exceptions）、wasi-libc の各作者（Apache-2.0 / MIT / BSD-2-Clause）、Zig contributors（MIT） | https://llvm.org/ , https://github.com/WebAssembly/wasi-libc |
 
 `js/core/oxo_core.wasm` は `core/oxo/`（Oxo Synth2）と `core/oxo_core.cpp`（ELITA-1 の接続コード）を、上記のランタイムと静的リンクしたものです（ビルド: `core/build_oxo.sh`）。
