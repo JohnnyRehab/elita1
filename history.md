@@ -5,9 +5,59 @@
 バージョンを上げるときは、ここに「何をしたか」を追記します（新しいものが上）。
 バージョンの数字は Claude が判断して上げ、上げる前に確認を取ります。表示は `index.html` のバージョン表示と UPDATED の日付です。
 
+## ver 0.6.0 — 2026.11.21
+
+**旧エンジン（Tone.js）を削除しました。** 音のエンジンは Oxo Synth2 のコアだけになりました。
+
+- **Tone.js と関連ファイルの削除:** `Tone.js`、`worklets.js`、`voice.js`、`fx.js`、`debug.js`、`calib.js`、`notes.js`、`engine.js` を削除しました。BPM 欄は新しい `js/bpm.js` に移しました。`loader.js` はエンジンの選択をやめ、ブラウザーが Wasm コアを動かせるかの確認だけにしました。
+- **音が出せないときの表示:** AudioWorklet / WebAssembly（bulk memory）が使えない、またはコアが起動できないときは、コンソールに `[ELITA] No sound: …` を出し、Settings の案内にも理由を出します（画面は動き続けます）。以前の Tone.js への自動切り替えと、そのための再読み込みはなくなりました。
+- **Settings:** 旧エンジンの案内を削除しました（Key config とエンジンの案内だけ）。
+- **スクリーンショットの軽量化と更新:** `docs/` の 4 枚を、v0.6.0 の画面で撮り直し、128 色の PNG にしました（合計 約 810KB → 約 280KB）。
+- **ドキュメントの整理:** README の旧エンジン時代の記述（デバッグモード、未実装・最近実装・差異の節、構成図、使用ライブラリ）を削除し、「既知の課題・制限」を現状に合わせて書き直しました。`THIRD_PARTY_NOTICES.md` から Tone.js の項目を削除しました。
+- **テスト:** `test_oxo_fallback.mjs` を `test_oxo_nosound.mjs` に置き換えました（空の Wasm と AudioWorklet なしのブラウザーで、コンソールと Settings の表示を確認）。
+
+## ver 0.5.7b4 — 2026.11.07
+
+**試験版：音のエンジンを Oxo Synth2 に置き換えました。** 実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンを、Wasm にして標準のサウンドエンジンにしました。Settings に切り替えの項目はありません（「Sound engine」「Voice limits」「DSP flavor」「Filter engine」「Cutoff curve」「Hard sync anti-aliasing」「Voice variance」「Slow drift」は廃止）。
+
+- **README の注意書き（0.5.7b4）:** README の冒頭に、「Synth1 の公式製品ではない」「音のエンジンに Oxo Synth2（MIT）を使用している」を明記しました。あわせて、旧エンジン時代の記述（ボイス数、Sound engine の切り替え、Settings の音の設定項目）を現状に合わせて直しました。
+- **公開用の整理（0.5.7b4）:** 第三者のパッチと疑われるファイル（`core/tests/patches/` の 2 本、`docs/free_ride_audit.md`、それらを読むテスト 2 本）を除去しました。テスト用パッチは ELITA-1 用に新しく作った `elita_test_unison.sy1` / `elita_test_fm.sy1` のみです（`core/tests/patches/README.md`）。
+- **表示の追加・修正（0.5.7b4）:** Wasm に静的リンクされる LLVM（libc++ など）・wasi-libc・Zig の compiler-rt のライセンス全文を `core/licenses-wasm/` に追加し、`THIRD_PARTY_NOTICES.md` の「libc を使っていません」を訂正しました。Oxo の版をコミットハッシュで固定し、`.sy1` の記述を実態に合わせました。
+- **整理（0.5.7b4）:** 使われない OpenSynth1 用の設定の残り、READMEの古い注記、実際の画面と異なる画像（`docs/settings.png`、`docs/synth1mode.png`）を除きました。
+- **内蔵パッチ 32 音色（0.5.7b4）:** ELITA-1 のために新しく作った 32 音色（リード / ベース / パッド / プラック・キー・FX が各 8）を `patches/` に追加しました。起動時に一覧へ入り、1 番（Glass Needle）が最初から選ばれています（↑↓ キーかパッチ表示のクリックで切り替え）。Synth1 のバンクや第三者のパッチは元にしていません。レベルは設定が落ち着いた状態で測って揃えています（意図した音域でピーク約 0.45、低音・高音・和音でも 0.9 未満）。
+- **タッチ操作（0.5.7b4）:** スマホ・タブレットでノブや鍵盤に触れると文字の選択やコピーのメニューが出る問題に対し、ページ全体で文字選択・長押しメニュー・ダブルタップ拡大を無効にしました（入力欄は選択できます）。
+- **点検の指摘への対応（0.5.7b4）:** MIDI 機器の切替・切断で音が残る不具合（`allOff` を送っていなかった）、ボリュームの CC 学習が `NaN` になる不具合、Wasm コアが起動に失敗したときに無音のまま止まる不具合（失敗の通知とタイムアウトを追加。Tone.js へ戻ります）、ログの LEVEL 行が core で出ない不具合を直しました。設定画面の使われない仕組み、`&& false` の死んだ条件などを整理し、MIDI 設定とインポートの値の検証、`bank.txt` のファイル名の検査、MML 展開の上限、C API の範囲の丸め（要 Wasm 再ビルド）を追加しました。テストに、ランダム入力（`.sy1` 3000 件と API 引数 3000 件）と、Wasm 起動失敗時のフォールバックを追加しました。
+- **旧コアの除去（0.5.7b4）:** 使われていない `core/os1/`（OpenSynth1 のコード）、`core/elita_core.cpp`、それらに依存する旧テスト群を除きました。`THIRD_PARTY_NOTICES.md` から OpenSynth1 の項目も外しています。
+
+- **エンジン:** `core/oxo/`（Oxo Synth2 の `EngineCore`。`std::mutex` の 2 か所だけ Wasm 用に外しました）と `core/oxo_core.cpp`（AudioWorklet 用の C API）。`core/build_oxo.sh` で `js/core/oxo_core.wasm` を作ります（zig が必要）。ネイティブ版の Oxo と出力が 7 桁まで一致することを確認しています。
+- **ボイス:** 割り当て（ラウンドロビン、スティール順）、mono / legato、ポルタメント、unison、アルペジエーターは全てコア内（16 サンプル単位）。ポリフォニーはパッチの #94（1〜32）、unison は最大 8。`notes.js` は Tone.js 版の予備専用になりました。MML は、アルペジエーターがオンのときその影響を受けます。
+- **`.sy1` の読み込み:** Oxo の `Sy1Codec`（版ごとの正確な変換、範囲外値のクランプ、欠けた行は初期値）で解析します。**LFO の行き先は 0 始まりではなく 1〜7 の値のまま**扱います（0.5.7d までは 1 つずらしていました）。書き出しも同じ値です。
+- **隠しパラメーター:** #40（ベンド幅）、#50 / #51（ホイール感度）、#86〜#89（MIDI ルーティング）をコアに渡します。MIDI のピッチベンドは 14 ビット値をそのままコアへ送り、幅はパッチの #40 に従います（MIDI パネルの「pitch-bend range」は Oxo エンジンでは使われません）。
+- **読み込み時のフェード:** パッチの読み込みでボイスのミックスを 25 ms で下げ、パラメーターの変更が無音のときに入るようにしました。
+- **フォールバック:** AudioWorklet / WebAssembly（bulk memory）がないブラウザーや、コアの起動に失敗したときは従来の Tone.js エンジンになります（Settings に理由が出ます）。URL の `?engine=tone` でも強制できます。SIMD は不要になりました。
+- **テスト:** 新しいテストは `core/tests/test_oxo_core.mjs`（Node）と `core/tests/test_oxo_page.mjs`（Chromium）です。
+- **ライセンス:** Oxo Synth2 は MIT License（© 2026 Francois Chabloz）。許諾文を `core/oxo/LICENSE-OxoSynth2` に同梱し、画面の下（フッター）、Settings、README、`THIRD_PARTY_NOTICES.md` に表記しました。名称とアイコンは使っていません。
+- **未確認:** 実機 Synth1 との音の比較はまだしていません。Oxo 自身の実機との差（プリセット 416 本でレベル 1.00 / スペクトル 2.40 / エンベロープ 3.01 dB）が目安です。
+
+## ver 0.5.7d — 2026.11.05
+
+**FM を OpenSynth1 方式（位相変調）に。** Settings の「Modulation spec (experimental)」が OpenSynth1 のとき、FM（#45、LFO の FM、m.env の FM）を位相変調として扱います。OSC1（とサブ）の読み出し位相を、OSC2 の波形 × 深さ（#45/127 の 1.2 乗 × 9.5 周）だけ動かします。従来の ELITA は周波数変調（cent 単位、#45 の 2 乗 × 4800 cent）で、#45=49 では OpenSynth1 の方がはるかに深くなります（あるパッチで明るさが約 17 倍）。unison のときは、OSC1 の各コピーを OSC2 の同じ番号のコピーで変調します。ELITA に戻せば従来の音です。A/B 79 ケースは ELITA 設定で通過。（このテストと使ったパッチは公開用パッケージから除きました）。実機（Synth1）との比較は未了です。
+
+## ver 0.5.7c — 2026.11.05
+
+**実験版: OpenSynth1 の数値を正しいと仮定した「Modulation spec」を追加。** Settings の「Modulation spec (experimental)」で ELITA（従来の実測値）と OpenSynth1 を切り替えます。**この版の既定は OpenSynth1** です（再現できないパッチの原因の切り分けのため）。C++/Wasm コアのみ。Tone エンジンは従来のままです。
+
+- LFO → filter: ±4 oct → ±約 1.6 oct（1884 cent）。LFO → pitch: OSC2 ±12 半音、OSC1&2 ±2 半音。LFO の速さ（free）: 0.1 × 300^x Hz。
+- Mod envelope → OSC2 pitch: ±48 → ±24 半音。
+- unison detune: 全幅 100 cent → ±85 cent（#75=127 のとき）。#93 を書いていないパッチは 2 本（Elita 既定は 4 → 3 本）。
+- OSC2 pitch（#2）: OpenSynth1 の表（35 点で 1 半音違う。#2=39 は −23 → −24 半音）。
+- 変えていないもの: LFO key sync（全ボイス共通の 1 本のまま。mono では差なし）、unison の pan、LFO → amp / p/w / FM / pan。
+- A/B テストは Settings を ELITA にして従来どおり 79 ケース通過。
+- 実機（Synth1）との実測比較は未了。どちらが近いかは測定結果で決めます。
+
 ## ver 0.5.7b — 2026.11.04
 
-- **パッチ「98 Free Ride FX」が再現できない不具合を修正:** 原因は 2 つ。(1) unison のコピーが Tone.js 方式でずれた位相（i/N 回転）から始まり、triangle では 2〜3 本がノートオンで打ち消し合ってほぼ無音（約 −60 dB）から数秒かけて膨らんでいた。コピーを同じ位相から始め、重複していたゲイン補正（−6−1.1N dB）を外した（コアの設定 13 `uniSync`、アプリでは常にオン。A/B テストは従来どおり Tone 互換）。(2) LFO の destination が 1 つずれていた（.sy1 は 0 始まり、パネル内部は 1 始まり）。読み込み時に +1、書き出し時に −1 する。このパッチの LFO1 は pitch ではなく filter に効く。実パッチのピークは 0.012 → 0.077。テスト: `core/tests/test_sy1_ride.mjs`（パッチは `core/tests/patches/`）。Tone エンジン（旧）の unison は従来のまま。音量（約 −12〜14 dB）と高域の明るさの校正差は未対応。
+- **特定のパッチが再現できない不具合を修正:** 原因は 2 つ。(1) unison のコピーが Tone.js 方式でずれた位相（i/N 回転）から始まり、triangle では 2〜3 本がノートオンで打ち消し合ってほぼ無音（約 −60 dB）から数秒かけて膨らんでいた。コピーを同じ位相から始め、重複していたゲイン補正（−6−1.1N dB）を外した（コアの設定 13 `uniSync`、アプリでは常にオン。A/B テストは従来どおり Tone 互換）。(2) LFO の destination が 1 つずれていた（.sy1 は 0 始まり、パネル内部は 1 始まり）。読み込み時に +1、書き出し時に −1 する。このパッチの LFO1 は pitch ではなく filter に効く。実パッチのピークは 0.012 → 0.077。（このテストは公開用パッケージから除きました）。Tone エンジン（旧）の unison は従来のまま。音量（約 −12〜14 dB）と高域の明るさの校正差は未対応。
 
 - **ボイスインジケーター（UI）:** Voice パネルを上げて右の音量／トーン選択と上端をそろえ、空いた下の段に Synth1 風のインジケーターを追加しました。16 個のセル（鳴っているボイスが点灯、リリース中も点灯、色は既存の LED と同じ）、L/R の 2 本のレベルバー、発音数（例 `3/5`）。POLY が 16 を超えるときは 32 セル（2 段）。キーボード横の `voices 0/5` の文字は削除。C++/Wasm コアに `ec_voice_mask` / `ec_peak_l` / `ec_peak_r` を追加（約 30 回/秒でメインスレッドへ送信、オフライン描画では送信なし）。Tone エンジンでも動作。テスト: `core/tests/test_voiceind.mjs`。
 

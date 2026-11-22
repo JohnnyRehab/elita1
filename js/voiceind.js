@@ -1,5 +1,5 @@
 /* Voice indicator: 16 cells (one per voice slot; 32 in two rows when POLY > 16), lit while a voice sounds, release included,
-   plus two level bars (L / R) and the count. Data: ELITA.engine.levels() (C++/Wasm core, ~30 Hz) or, for the Tone engine, voices() and wave(). */
+   plus two level bars (L / R) and the count. Data: ELITA.engine.levels() (C++/Wasm core, ~30 Hz). */
 (() => {
   'use strict';
   const E = () => window.ELITA && window.ELITA.engine, host = document.getElementById('vind');
@@ -16,8 +16,6 @@
     const n = Math.min(32, e.POLY || 16); if (n !== size) build(n);
     let mask = 0, l = 0, r = 0, lv = e.levels && e.levels();
     if (lv) { mask = lv.m; l = lv.l; r = lv.r; }
-    else { const v = e.voices && e.voices(); if (v) v.forEach((x, i) => { if (i < 32 && (x.on || (x.amp && x.amp.value > 0.002))) mask |= 1 << i; });   // key held, or the amp envelope still running (release)
-           const w = e.wave && e.wave(), a = w && w.getValue(); if (a && a.length) { let p = 0; for (let i = 0; i < a.length; i++) p = Math.max(p, Math.abs(a[i])); l = r = p; } }
     let cnt = 0;
     for (let i = 0; i < cells.length; i++) { const on = i < n && (mask >>> i & 1) === 1; if (on) cnt++; const c = cells[i].classList; if (c.contains('on') !== on) c.toggle('on', on); }
     num.textContent = cnt + '/' + n;

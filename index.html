@@ -17,9 +17,9 @@
       <div id="title">
         <span><img src="img/e1.png" alt="ELITA-1 icon" width="37" height="37"></span>
         <h1 class="fs2em">ELITA-1</h1>
-        <h2 class="description">With NexusUI.js and Tone.js and Claude Ai</h2>
-        <h3 class="version">ver 0.5.7b</h3>
-        <h3 class="date">UPDATED: 2026.11.04</h3>
+        <h2 class="description">With NexusUI.js and Oxo Synth2 and Claude Ai</h2>
+        <h3 class="version">ver 0.6.0</h3>
+        <h3 class="date">UPDATED: 2026.11.21</h3>
         <h3 class="date_old">Start from: 2021.01.30</h3>
       </div>
 
@@ -62,11 +62,12 @@
     <footer id="credits">
       <p>Thanks to <b>Synth1</b> by <b>Daichi (Ichiro Toda)</b>, the original that ELITA-1 is modelled on, for its sound and its design.
         Synth1 home page: <a href="https://daichilab.sakura.ne.jp/softsynth/index.html" target="_blank" rel="noopener noreferrer">Daichi's Lab &ndash; Synth1</a></p>
-      <p class="small">ELITA-1 is an unofficial, free look-alike made with NexusUI.js, Tone.js and Claude. It is not affiliated with or endorsed by the author of Synth1.</p>
+      <p>The sound engine is from <a href="https://github.com/chab/oxo_synth2" target="_blank" rel="noopener noreferrer">Oxo Synth2</a> &copy; 2026 Francois Chabloz (MIT License, <a href="core/oxo/LICENSE-OxoSynth2" target="_blank" rel="noopener noreferrer">license text</a>). ELITA-1 is not affiliated with Oxo Music or Daichi Laboratory.</p>
+      <p class="small">ELITA-1 is an unofficial, free look-alike made with NexusUI.js, Oxo Synth2 and Claude. It is not affiliated with or endorsed by the author of Synth1.</p>
     </footer>
     </div>
     <aside id="plist" aria-label="patch parameters"></aside>
    </div>
-    <script src="js/loader.js"></script>   <!-- picks the sound engine (Settings > Sound engine) and writes the script tags for it: the C++ / Wasm core, or the Tone.js engine -->
+    <script src="js/loader.js"></script>   <!-- checks that the browser can run the Wasm sound engine (console message if not) and writes the script tags -->
   </body>
 </html>

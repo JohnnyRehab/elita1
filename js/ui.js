@@ -196,13 +196,28 @@
   const legacy = (no, v) => no === 21 ? Math.floor(63.5 + v / 2) : no === 37 ? Math.floor(v / 2) : (no === 16 || no === 18 || no === 26 || no === 28) ? tmap(v) : no === 55 ? (v === 0 ? 64 : v) : no === 54 ? (v === 64 ? 50 : v) : v;
   // LFO destination (#41, #46): the .sy1 value is 0-based (0 osc2, 1 osc1&2, 2 filter, 3 amp, 4 p/w, 5 FM, 6 pan; Synth1 measurement + OpenSynth1), the panel and the engines count from 1
   const LFODEST = no => no === 41 || no === 46;
+  // v0.5.7b4: the .sy1 values are the NATIVE values (Oxo Synth2 / the original AU: LFO destination 1..7, the same numbers as the panel). Up to 0.5.7d the loader shifted them by one (0-based): that sent a file's
+  // "filter" (3) to the amp and a "pan" (7) to nothing. With the Wasm core, parsing is done by Oxo's Sy1Codec (exact per-version legacy conversion, out-of-range clamping, init values for missing lines).
+  function loadParsed(text, parsed) {
+    const L = text.replace(/\r/g, '').split('\n');
+    E.extra = {}; let n = 0;
+    for (let no = 0; no < 99; no++) { const v = parsed.values[no]; if (ctl[no]) { set(no, v); n++; } else E.extra[no] = v; }
+    Object.keys(P).forEach(no => { if (E.onChange && no !== 'vol') E.onChange(+no, P[no]); });
+    Object.keys(E.extra).forEach(no => { if (E.onChange) E.onChange(+no, E.extra[no]); });      // hidden values (bend range, wheel sens, MIDI routing) go to the core too
+    const cm = (L[1] || '').match(/^color=(.*)$/);
+    E.patch = {name: L[0] || '(no name)', color: cm ? cm[1].trim() : 'default'};
+    return {name: E.patch.name, ver: parsed.version ? String(parsed.version) : '', applied: n, converted: parsed.version > 0 && parsed.version < 112};
+  }
   function loadSy1(text) {
+    if (E.onPatchLoad) E.onPatchLoad();
+    const parsed = E.sy1Parse ? E.sy1Parse(text) : null;
+    if (parsed) return loadParsed(text, parsed);
     const L = text.replace(/\r/g, '').split('\n');
     const ver = parseInt((L[2] || '').replace(/^ver=/, ''), 10), old = ver > 0 && ver <= 105;
     Object.keys(DEF).forEach(no => { if (no !== 'vol') set(no, DEF[no]); });   // old patches lack some numbers
     E.extra = {};
     let n = 0;
-    L.slice(3).forEach(l => { const m = l.match(/^\s*(\d+)\s*,\s*(-?\d+)\s*$/); if (!m) return; const no = +m[1], v = old ? legacy(no, +m[2]) : +m[2]; if (ctl[no]) { set(no, LFODEST(no) ? Math.max(1, Math.min(7, v + 1)) : v); n++; } else E.extra[no] = v; });
+    L.slice(3).forEach(l => { const m = l.match(/^\s*(\d+)\s*,\s*(-?\d+)\s*$/); if (!m) return; const no = +m[1], v = old ? legacy(no, +m[2]) : +m[2]; if (ctl[no]) { set(no, LFODEST(no) ? Math.max(1, Math.min(7, v)) : v); n++; } else E.extra[no] = v; });
     Object.keys(P).forEach(no => { if (E.onChange && no !== 'vol') E.onChange(+no, P[no]); });
     const cm = (L[1] || '').match(/^color=(.*)$/);
     E.patch = {name: L[0] || '(no name)', color: cm ? cm[1].trim() : 'default'};
@@ -215,11 +230,11 @@
     const ascii = s => String(s).replace(/[\r\n]/g, ' ').replace(/[^\x20-\x7e]/g, '_').trim();   // Synth1 reads names in the system code page, so keep the file ASCII
     const order = ORDER.slice(); for (let i = 73; i <= 98; i++) order.push(i);
     const out = [ascii(name || E.patch.name) || 'patch', 'color=' + ascii(E.patch.color || 'default'), 'ver=113'];
-    order.forEach(no => { const v = ctl[no] ? (LFODEST(no) ? Math.max(0, P[no] - 1) : P[no]) : (E.extra[no] != null ? E.extra[no] : SPARE[no]); if (v != null && !isNaN(v)) out.push(no + ',' + v); });
+    order.forEach(no => { const v = ctl[no] ? (P[no]) : (E.extra[no] != null ? E.extra[no] : SPARE[no]); if (v != null && !isNaN(v)) out.push(no + ',' + v); });
     return out.join('\r\n') + '\r\n';
   };
   async function readFile(f) {
-    const b = await f.arrayBuffer();
+    let b; try { b = await f.arrayBuffer(); } catch (e) { const pi = document.getElementById('pinfo'); if (pi) pi.textContent = 'could not read ' + f.name + ' (' + (e.message || e.name) + ')'; return; }
     let t; try { t = new TextDecoder('utf-8', {fatal: true}).decode(b); } catch (e) { t = new TextDecoder('shift_jis').decode(b); }
     const res = loadSy1(t);
     $('pname').textContent = res.name; $('pinfo').textContent = 'ver ' + res.ver + ' / ' + res.applied + ' params' + (res.converted ? ' (converted to ver 113 values)' : '');

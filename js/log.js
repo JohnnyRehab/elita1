@@ -38,7 +38,7 @@
     keys.forEach(k => { rec.last[k] = rec.pend[k].to; }); rec.pend = {};
   }
   function onParam(no, v) {
-    if (!rec || no === 'vol' && false) return;
+    if (!rec) return;
     const o = rec.pend[no] || (rec.pend[no] = {from: rec.last[no], to: v, n: 0}); o.to = v; o.n++;
     clearTimeout(rec.timer); rec.timer = setTimeout(flush, 400);
   }
@@ -64,8 +64,14 @@
 
   // ---- level while sound is playing ----
   function sample() {
-    const en = E.engine, v = en && en.voices && en.voices(); if (!rec || !v) return;
-    const act = v.filter(x => x.on); if (!act.length) return;
+    const en = E.engine; if (!rec || !en) return;
+    const lv = en.levels && en.levels(), v = en.voices && en.voices();
+    if (lv && !(v && v.length) ) {                                           // the Wasm core: it reports output peaks and a mask of sounding voices, not voice objects
+      if (!lv.m) return; const pk = Math.max(lv.l || 0, lv.r || 0); rec.maxPeak = Math.max(rec.maxPeak, pk);
+      let n = 0; for (let i = 0; i < 32; i++) if ((lv.m >>> i) & 1) n++;
+      add('LEVEL     peak ' + db(pk) + ' dB  sounding voices ' + n); return;
+    }
+    if (!v) return; const act = v.filter(x => x.on); if (!act.length) return;
     let pk = 0, ss = 0, c = 0; try { const w = en.wave(); if (w) for (const x of w.getValue()) { const a = Math.abs(x); if (a > pk) pk = a; ss += x * x; c++; } } catch (e) {}
     rec.maxPeak = Math.max(rec.maxPeak, pk);
     add('LEVEL     peak ' + db(pk) + ' dB  rms ' + db(c ? Math.sqrt(ss / c) : 0) + ' dB  sounding ' + act.map(x => x.note).sort((a, b) => a - b).map(nn).join(' '));
@@ -74,7 +80,7 @@
   function start() {
     if (rec) return;
     wrapEngine(); wrapMml();
-    const ctx = window.Tone && Tone.getContext && Tone.getContext();
+    const ctx = E.engine && E.engine.core && E.engine.core.ctx;
     rec = {t0: performance.now(), when: new Date(), lines: [], pend: {}, last: Object.assign({}, E.params), counts: {}, notes: [], patches: new Set(), maxPeak: 0, timer: null, full: false};
     const ver = document.querySelector('#title .version'), upd = document.querySelector('#title .date'), bpm = $('bpm');
     const head = [
@@ -82,7 +88,7 @@
       'app         : ' + (ver ? ver.textContent : '?') + '  ' + (upd ? upd.textContent : ''),
       'recorded    : ' + rec.when.toString(),
       'browser     : ' + navigator.userAgent,
-      'audio       : ' + (ctx ? ctx.state + ', ' + (ctx.rawContext ? ctx.rawContext.sampleRate : '?') + ' Hz' : 'not started yet') + ', AudioWorklet ' + (window.AudioWorkletNode ? 'yes' : 'no'),
+      'audio       : ' + (ctx ? ctx.state + ', ' + ctx.sampleRate + ' Hz' : 'not started yet') + ', AudioWorklet ' + (window.AudioWorkletNode ? 'yes' : 'no'),
       'window      : ' + innerWidth + 'x' + innerHeight,
       'bpm box     : ' + (bpm ? bpm.value : '?'),
       'patch       : ' + patchName(),

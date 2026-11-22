@@ -37,14 +37,13 @@
     close();
     return h;
   }
-  let sections = null, all = false;
+  let sections = null, all = false, $b;
   const show = () => {
     $b = document.getElementById('hbody');
     $b.innerHTML = sections ? render((all ? sections : sections.slice(0, 1)).join('\n')) : '<p>history.md を読み込めませんでした。<code>python3 -m http.server</code> などで開くと表示できます。ファイルは <a href="history.md" target="_blank">history.md</a> です。</p>';
     document.getElementById('hall').textContent = all ? 'show latest only' : 'show all versions';
     document.getElementById('hall').hidden = !sections || sections.length < 2;
   };
-  let $b;
   async function open() {
     all = false;
     if (!sections) {

@@ -9,10 +9,13 @@
 (function () {
   const E = window.ELITA, EN = E.engine, $ = id => document.getElementById(id), KEY = 'elita1.midi';
   const DEFMAP = {1: 44, 74: 19, 71: 20, 64: 'hold'};
+  const okTarget = v => v === 'hold' || v === 'vol' || (Number.isInteger(v) && Object.prototype.hasOwnProperty.call(E.names, v));   // a CC can drive 'hold', the master volume or a real panel number
+  const cleanMap = m => { const o = {}; if (m && typeof m === 'object') Object.keys(m).forEach(k => { if (/^\d{1,3}$/.test(k) && +k < 128 && okTarget(m[k])) o[k] = m[k]; }); return o; };
   const BENDS = [1, 2, 3, 5, 7, 12, 24];
   const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], nn = n => NOTES[n % 12] + (Math.floor(n / 12) - 1);
   let cfg = {dev: '', ch: 0, bend: 2, clock: true, vel: true, map: Object.assign({}, DEFMAP)};   // ch 0 = OMNI, 1..16
-  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) cfg = Object.assign(cfg, s, {map: Object.assign({}, s.map || DEFMAP)}); } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { if (typeof s.dev === 'string') cfg.dev = s.dev; if (Number.isInteger(s.ch) && s.ch >= 0 && s.ch <= 16) cfg.ch = s.ch; if (BENDS.includes(s.bend)) cfg.bend = s.bend; if (typeof s.clock === 'boolean') cfg.clock = s.clock; if (typeof s.vel === 'boolean') cfg.vel = s.vel;
+    if (s.map && typeof s.map === 'object') cfg.map = cleanMap(s.map); } } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
 
   let access = null, input = null, err = '', learning = null, panel = null, last = '', bpmShown = 0, clockOn = false;
@@ -59,7 +62,7 @@
     const k = s & 0xF0;
     if (k === 0x90 && d[2] > 0) { noteOn(d[1], d[2]); last = 'note ' + nn(d[1]) + ' vel ' + d[2]; }
     else if (k === 0x80 || k === 0x90) { noteOff(d[1]); last = 'off ' + nn(d[1]); }
-    else if (k === 0xE0) { const v = ((d[2] << 7) | d[1]) - 8192; EN.bend(v / 8192 * cfg.bend); last = 'bend ' + (v / 8192 * cfg.bend).toFixed(2); }
+    else if (k === 0xE0) { const v = ((d[2] << 7) | d[1]) - 8192; (EN.bendRaw ? EN.bendRaw(v + 8192) : EN.bend(v / 8192 * cfg.bend)); last = 'bend ' + (v / 8192 * cfg.bend).toFixed(2); }
     else if (k === 0xB0) { cc(d[1], d[2]); last = 'CC' + d[1] + ' = ' + d[2]; }
     pulse();
   }
@@ -71,7 +74,7 @@
     if (input) { input.onmidimessage = onMsg; }
     allOffSafe(); status(); render();
   }
-  const allOffSafe = () => { down.clear(); sus.clear(); hold = false; EN.bend(0); };
+  const allOffSafe = () => { allOff(); if (EN.bendRaw) EN.bendRaw(8192); else EN.bend(0); };
   async function init() {
     if (access) return true;
     if (!navigator.requestMIDIAccess) { err = 'Web MIDI is not supported in this browser (use Chrome or Edge).'; return false; }
@@ -93,7 +96,7 @@
   document.addEventListener('contextmenu', e => {
     const w = e.target.closest && e.target.closest('[data-no]'); if (!w) return;
     e.preventDefault(); closeCtx();
-    const no = +w.dataset.no, cur = Object.keys(cfg.map).filter(k => cfg.map[k] === no);
+    const no = w.dataset.no === 'vol' ? 'vol' : +w.dataset.no, cur = Object.keys(cfg.map).filter(k => cfg.map[k] === no);
     ctx = document.createElement('div'); ctx.className = 'lcdmenu pl';
     const add = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lcdopt'; b.textContent = t; b.onclick = () => { closeCtx(); f(); }; ctx.appendChild(b); };
     add('LEARN CC… (' + (E.names[no] || '#' + no) + ')', async () => { if (await init()) { if (!input) openPanel(); startLearn(no); } else openPanel(); });
@@ -158,7 +161,7 @@
     b(ft, 'reset map', () => { cfg.map = Object.assign({}, DEFMAP); save(); render(); }, 'btn');
     b(ft, 'export', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({elita1MidiMap: cfg.map}, null, 1)], {type: 'application/json'})); a.download = 'elita1-midimap.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }, 'btn');
     const imp = h('label', 'btn', ft, 'import'); const f = h('input', '', imp); f.type = 'file'; f.accept = '.json';
-    f.onchange = () => { const fl = f.files[0]; if (!fl) return; fl.text().then(t => { try { const m = JSON.parse(t).elita1MidiMap; if (m && typeof m === 'object') { cfg.map = {}; Object.keys(m).forEach(k => { if (m[k] === 'hold' || E.names[m[k]]) cfg.map[+k] = m[k]; }); save(); render(); } } catch (e) { err = 'import failed: not a CC map file'; render(); } }); };
+    f.onchange = () => { const fl = f.files[0]; if (!fl) return; fl.text().then(t => { try { const m = JSON.parse(t).elita1MidiMap; if (m && typeof m === 'object') { cfg.map = cleanMap(m); save(); render(); } } catch (e) { err = 'import failed: not a CC map file'; render(); } }); };
     b(ft, 'close', closePanel, 'btn r');
     place();
   }

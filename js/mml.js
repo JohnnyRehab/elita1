@@ -14,7 +14,7 @@
   function expandLoops(s) {                         // [ ... ]N  -> repeated text (innermost first)
     let guard = 0, re = /\[([^\[\]]*)\](\d*)/;
     while (re.test(s) && guard++ < 200) s = s.replace(re, (_, body, n) => Array(Math.max(1, Math.min(64, n ? +n : 2)) + 1).join(body + ' '));
-    return s;
+    return s.length > 100000 ? s.slice(0, 100000) : s;   // nested [..]N can multiply by 64 per level: keep the text bounded
   }
 
   function parseTrack(src, bpm, warnings, tn) {

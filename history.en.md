@@ -6,11 +6,61 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.0 — 2026.11.21
+
+**The old engine (Tone.js) is removed.** The Oxo Synth2 core is now the only sound engine.
+
+- **Tone.js and related files removed:** `Tone.js`, `worklets.js`, `voice.js`, `fx.js`, `debug.js`, `calib.js`, `notes.js` and `engine.js` are gone. The BPM box moved to the new `js/bpm.js`. `loader.js` no longer chooses an engine; it only checks that the browser can run the Wasm core.
+- **Message when there is no sound:** if AudioWorklet / WebAssembly (bulk memory) is missing, or the core fails to start, the console shows `[ELITA] No sound: …` and the note in Settings gives the reason (the panel keeps working). The automatic switch to Tone.js, and the reload it needed, are gone.
+- **Settings:** the note about the old engine is removed (only Key config and the engine note remain).
+- **Screenshots lighter and refreshed:** the 4 images in `docs/` were retaken on v0.6.0 and saved as 128-colour PNGs (about 810 KB → about 280 KB in total).
+- **Documentation:** the README text from the old engine (debug mode, the not-implemented / recently implemented / differences sections, the structure list, libraries used) was removed, and "Known issues and limitations" was rewritten to match the current app. Tone.js was removed from `THIRD_PARTY_NOTICES.md`.
+- **Tests:** `test_oxo_fallback.mjs` is replaced by `test_oxo_nosound.mjs` (an empty Wasm and a browser without AudioWorklet; checks the console and Settings messages).
+
+## ver 0.5.7b4 — 2026.11.07
+
+**Experimental: the sound engine is now Oxo Synth2.** The engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output, is compiled to Wasm and is THE sound engine. There is no switch in Settings (removed: "Sound engine", "Voice limits", "DSP flavor", "Filter engine", "Cutoff curve", "Hard sync anti-aliasing", "Voice variance", "Slow drift").
+
+- **README notices (0.5.7b4):** the top of the README now states that ELITA-1 is not an official Synth1 product and that the sound engine uses Oxo Synth2 (MIT). Stale text from the old engine (voice counts, the "Sound engine" switch, the sound options in Settings) was corrected to match the current app.
+- **Cleanup for public release (0.5.7b4):** removed files that might be third-party patches (2 files in `core/tests/patches/`, `docs/free_ride_audit.md`, and the 2 tests that read them). The only test patches now are `elita_test_unison.sy1` / `elita_test_fm.sy1`, newly written for ELITA-1 (`core/tests/patches/README.md`).
+- **Notices (0.5.7b4):** added the license texts of the runtimes statically linked into the Wasm (LLVM libc++ etc., wasi-libc, Zig compiler-rt) under `core/licenses-wasm/`, corrected the "no libc" line in `THIRD_PARTY_NOTICES.md`, pinned Oxo to a commit hash, and made the `.sy1` statements match what ships.
+- **Tidy-up (0.5.7b4):** removed leftover OpenSynth1 settings, stale notes in the READMEs, and screenshots that no longer match the app (`docs/settings.png`, `docs/synth1mode.png`).
+- **32 built-in patches (0.5.7b4):** added 32 patches written for ELITA-1 (8 each of lead / bass / pad / pluck-keys-FX) in `patches/`. They are listed at start and number 1 (Glass Needle) is selected from the beginning (change it with the up / down arrow keys or by clicking the patch display). Not based on any Synth1 bank or third-party patch. Levels were measured with the parameters settled: about 0.45 peak in the intended range, under 0.9 for low, high and chord playing.
+- **Touch (0.5.7b4):** on phones and tablets, touching knobs or keys no longer starts text selection or the copy callout: text selection, the long-press callout and double-tap zoom are turned off page-wide (input fields stay selectable).
+- **Review follow-ups (0.5.7b4):** fixed notes hanging when a MIDI device is switched or unplugged (`allOff` was not sent), the master-volume CC learn turning into `NaN`, the page staying silent when the Wasm core fails to start (a failure message and a timeout were added; it falls back to Tone.js), and the missing LEVEL lines of the session log with the core. Removed the dead settings machinery and the `&& false` condition; added validation of the MIDI settings and imported maps, a file-name check for `bank.txt`, a size cap for MML expansion, and range clamping in the C API (Wasm rebuilt). Tests now include random input (3000 `.sy1` texts and 3000 API calls) and the fallback when the Wasm cannot start.
+- **Old core removed (0.5.7b4):** deleted the unused `core/os1/` (OpenSynth1 code), `core/elita_core.cpp` and the old tests that depended on them; the OpenSynth1 entry is gone from `THIRD_PARTY_NOTICES.md`.
+
+- **Engine:** `core/oxo/` (Oxo Synth2's `EngineCore`; only two `std::mutex` uses were removed for Wasm) and `core/oxo_core.cpp` (a C API for the AudioWorklet). `core/build_oxo.sh` builds `js/core/oxo_core.wasm` (needs zig). Its output matches native Oxo to 7 digits.
+- **Voices:** allocation (round robin, steal order), mono / legato, portamento, unison and the arpeggiator all run inside the core (16-sample event grid). Polyphony is the patch's #94 (1..32), unison up to 8. `notes.js` is now only for the Tone.js fallback. MML notes are affected by the arpeggiator when it is on.
+- **Loading `.sy1`:** parsed by Oxo's `Sy1Codec` (exact per-version conversion, out-of-range clamping, init values for missing lines). **LFO destinations keep the file's 1..7 values** (up to 0.5.7d they were shifted by one, 0-based); export writes the same values.
+- **Hidden parameters:** #40 (bend range), #50 / #51 (wheel sensitivity) and #86..#89 (MIDI routing) are sent to the core. MIDI pitch bend goes to the core as the raw 14-bit value and its range is the patch's #40 (the MIDI panel's "pitch-bend range" is not used by the Oxo engine).
+- **Fade on patch load:** a patch load fades the voice mix out in 25 ms so the parameter changes land at silence.
+- **Fallback:** the old Tone.js engine runs when the browser has no AudioWorklet / WebAssembly (bulk memory) or the core fails to start (Settings says why); `?engine=tone` forces it. SIMD is no longer needed.
+- **Tests:** `core/tests/test_oxo_core.mjs` (Node) and `core/tests/test_oxo_page.mjs` (Chromium).
+- **License:** Oxo Synth2 is under the MIT License (© 2026 Francois Chabloz). The license text ships in `core/oxo/LICENSE-OxoSynth2` and the credit is in the footer, Settings, README and `THIRD_PARTY_NOTICES.md`. Its names and icons are not used.
+- **Not verified:** the sound has not been compared with the real Synth1. Oxo's own difference from the original (416 presets: level 1.00 / spectrum 2.40 / envelope 3.01 dB) is the guide.
+
+## ver 0.5.7d — 2026.11.05
+
+**FM as OpenSynth1 does it (phase modulation).** With Settings > "Modulation spec (experimental)" on OpenSynth1, FM (#45, LFO to FM, mod envelope to FM) is phase modulation: the phase OSC1 (and the sub) is read at moves by OSC2's output x depth (#45/127 to the power 1.2 x 9.5 cycles). ELITA's own FM is frequency modulation in cents (#45 squared x 4800 cents), and at #45=49 the OpenSynth1 one is far deeper (one patch: about 17 times brighter). With unison every OSC1 copy is modulated by the OSC2 copy of the same number. Set it to ELITA for the previous sound. The A/B test (79 cases) passes with the ELITA setting. (That test and its patches were removed from the public package.) Not yet compared with the real Synth1.
+
+## ver 0.5.7c — 2026.11.05
+
+**Experimental: "Modulation spec", which assumes the OpenSynth1 numbers are right.** Settings > "Modulation spec (experimental)" switches between ELITA (the values measured so far) and OpenSynth1. **This version defaults to OpenSynth1**, to narrow down why some patches do not sound like Synth1. C++/Wasm core only; the Tone engine is unchanged.
+
+- LFO to filter: +-4 oct -> about +-1.6 oct (1884 cents). LFO to pitch: OSC2 +-12 semitones, OSC1&2 +-2 semitones. LFO speed (free run): 0.1 x 300^x Hz.
+- Mod envelope to OSC2 pitch: +-48 -> +-24 semitones.
+- Unison detune: 100 cents in all -> +-85 cents (at #75=127). A patch without #93 gets 2 voices (ELITA default 4 -> 3 voices).
+- OSC2 pitch (#2): the OpenSynth1 table (35 points differ by one semitone; #2=39 goes from -23 to -24).
+- Not changed: LFO key sync (still one shared LFO; no difference in mono), unison pan, LFO to amp / p/w / FM / pan.
+- A/B test with the setting on ELITA passes all 79 cases as before. 
+- Not yet compared with the real Synth1; the measurements decide which is closer .
+
 ## ver 0.5.7b — 2026.11.04
 
 **The filter of OpenSynth1 (MIT) can now be selected.** Settings > "DSP flavor: Filter" switches between ELITA (default) and OpenSynth1. The default sound is unchanged (all 79 A/B cases pass).
 
-- **Fixed: patch "98 Free Ride FX" did not sound like Synth1.** Two causes. (1) Unison copies started at staggered phases (i/N turns, the Tone.js way), so 2-3 triangle copies cancelled at note-on: nearly silent (about -60 dB), swelling over seconds. The copies now start in phase and the doubled gain trim (-6-1.1N dB) is gone (core config 13 `uniSync`, always on in the app; the A/B test keeps the Tone-compatible start). (2) The LFO destination was off by one (.sy1 counts from 0, the panel internally from 1): +1 on load, -1 on export, so this patch's LFO1 now drives the filter, not the pitch. Peak of the real patch 0.012 -> 0.077. Test: `core/tests/test_sy1_ride.mjs` (patch in `core/tests/patches/`). The old Tone engine's unison is unchanged. The volume (about -12 to -14 dB) and brightness calibration gap is not addressed yet.
+- **Fixed: a particular patch did not sound like Synth1.** Two causes. (1) Unison copies started at staggered phases (i/N turns, the Tone.js way), so 2-3 triangle copies cancelled at note-on: nearly silent (about -60 dB), swelling over seconds. The copies now start in phase and the doubled gain trim (-6-1.1N dB) is gone (core config 13 `uniSync`, always on in the app; the A/B test keeps the Tone-compatible start). (2) The LFO destination was off by one (.sy1 counts from 0, the panel internally from 1): +1 on load, -1 on export, so this patch's LFO1 now drives the filter, not the pitch. Peak of the real patch 0.012 -> 0.077. (That test was removed from the public package.) The old Tone engine's unison is unchanged. The volume (about -12 to -14 dB) and brightness calibration gap is not addressed yet.
 - **Voice indicator (UI):** the Voice panel moved up so its top lines up with the volume / patch-select box on the right, and a Synth1-style indicator fills the space below it: 16 cells (a sounding voice is lit, release included, same colour as the existing LEDs), two L/R level bars, and the voice count (e.g. `3/5`). With POLY above 16 there are 32 cells in two rows. The `voices 0/5` text beside the keyboard is gone. The C++/Wasm core gained `ec_voice_mask` / `ec_peak_l` / `ec_peak_r` (posted to the main thread about 30 times a second; nothing is posted in offline renders). Works with the Tone engine too. Test: `core/tests/test_voiceind.mjs`.
 - **Imported:** `core/os1/` holds the OpenSynth1 filters (LP12 / LP24 / HP12 / BP12 / LPDL), envelope and oscillator code without JUCE (source and license in `core/os1/NOTICE-OpenSynth1.md`). Its output matches the original over about 9.08 million comparisons, bit for bit. Only the **filter** is connected to the core (envelope and oscillators are not yet).
 - **Fixed (found in review):** with a high cutoff (large #19, key track, LFO) the OpenSynth1 state-variable filter used to settle on a constant DC level. The cutoff is now limited to `min(16000, SR/3)` Hz, and a regression test was added.

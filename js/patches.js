@@ -11,18 +11,21 @@
   async function show(i) {
     if (!list.length) return;
     cur = (i + list.length) % list.length;
-    const f = list[cur], res = E.loadSy1(await decode(f));
+    const f = list[cur]; let res;
+    try { res = E.loadSy1(await decode(f)); } catch (e) { $('pinfo').textContent = 'could not read ' + f.name + ' (' + (e.message || e.name) + ')'; return; }
     $('pname').textContent = res.name;
     $('pidx').textContent = pad(cur + 1) + '/' + pad(list.length);
     $('pinfo').textContent = f.name + '  ver ' + res.ver + ' / ' + res.applied + ' params' + (res.converted ? ' (converted to ver 113 values)' : '');
     if (E.engine) E.engine.allOff();
   }
-  function setFiles(files, label) {
+  function setFiles(files, label, quiet) {
     list = files.filter(f => /\.sy1$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: 'base'}));
     if (!list.length) { $('pinfo').textContent = 'no .sy1 files found' + (label ? ' in ' + label : ''); return; }
     names = []; namesReady = Promise.all(list.map(async (f, i) => { try { names[i] = (await decode(f)).split(/\r?\n/, 1)[0].trim(); } catch (e) { names[i] = ''; } }));   // first line of a .sy1 = patch name
+    if (quiet) { cur = -1; $('pidx').textContent = '---/' + pad(list.length); $('pinfo').textContent = label + ': ' + list.length + ' patches (up / down arrow keys, or click here)'; return; }
     show(0);
   }
+  const step = k => show(cur < 0 ? (k > 0 ? 0 : list.length - 1) : cur + k);
   async function pickDir() {
     if (window.showDirectoryPicker) {
       try {
@@ -56,7 +59,7 @@
     menu.style.top = Math.max(4, Math.min(r.bottom - 1, innerHeight - mh - 4)) + 'px';
     const sel = menu.querySelector('.sel') || menu.firstChild; sel.scrollIntoView({block: 'center'}); sel.focus({preventScroll: true});
   }
-  $('lcdbox').classList.add('pl-click'); $('lcdbox').title = 'click: choose a patch from the folder (no folder yet: choose a folder)';
+  $('lcdbox').classList.add('pl-click'); $('lcdbox').title = 'click: choose a patch from the list (the built-in bank, or a folder you picked)';
   $('lcdbox').onclick = () => { if (!list.length) pickDir(); else openMenu(); };
   document.addEventListener('pointerdown', e => { if (menu && !menu.contains(e.target) && !e.target.closest('#lcdbox')) closeMenu(); }, true);
   document.addEventListener('keydown', e => {
@@ -69,13 +72,23 @@
   }, true);
   $('dirbtn').onclick = pickDir;
   $('dirin').onchange = e => { setFiles([...e.target.files]); e.target.value = ''; };
-  $('pprev').onclick = () => show(cur - 1);   // ▼ (same direction as the ↓ key)
-  $('pnext').onclick = () => show(cur + 1);   // ▲ (same direction as the ↑ key)
+  $('pprev').onclick = () => step(-1);   // ▼ (same direction as the ↓ key)
+  $('pnext').onclick = () => step(1);   // ▲ (same direction as the ↑ key)
   // single files / drops also join the list so the arrows keep working
-  $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) { list = [f]; cur = 0; $('pidx').textContent = ''; } });
+  $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) { list = [f]; names = [f.name.replace(/\.sy1$/i, '')]; namesReady = Promise.resolve(); cur = 0; $('pidx').textContent = ''; } });
   addEventListener('keydown', e => {
     if (menu || !list.length || window.ELITA.keymap.typing(e)) return;
     const k = {patchNext: 1, patchPrev: -1}[window.ELITA.keymap.actionOf(e.code)];     // keys: Settings > Key config (default: up arrow = next, down arrow = previous)
-    if (k) { e.preventDefault(); show(cur + k); }
+    if (k) { e.preventDefault(); step(k); }
   });
+  // Built-in bank: patches/bank.txt lists the bundled patches (ELITA-1's own, see patches/README.md). Patch 001 is selected at start; it is skipped quietly when the files cannot be fetched (file://, offline).
+  (async () => {
+    try {
+      const idx = (await (await fetch('patches/bank.txt')).text()).split(/\r?\n/).map(x => x.trim()).filter(x => /^[\w][\w .()-]*\.sy1$/i.test(x)), fs = [];   // plain file names only (no path parts)
+      for (const n of idx) { const r = await fetch('patches/' + n); if (r.ok) fs.push(new File([await r.arrayBuffer()], n)); }
+      if (!fs.length || list.length) return;
+      for (let i = 0; i < 60 && E.sy1Parse && !E.sy1Parse('0,0\n'); i++) await new Promise(r => setTimeout(r, 50));   // wait for the Wasm .sy1 parser (the exact legacy conversion) if the core is the engine
+      setFiles(fs, 'built-in bank', false);
+    } catch (e) { /* no built-in bank */ }
+  })();
 })();

@@ -1,8 +1,9 @@
-/* ELITA-1 sound engine, AudioWorklet side: runs the Wasm DSP core (core/elita_core.cpp) and nothing else.
+/* ELITA-1 sound engine, AudioWorklet side (v0.5.7b4): runs the Wasm core (core/oxo_core.cpp = the Oxo Synth2 engine, MIT) and nothing else.
    Messages from the main thread (port.postMessage): {a: [event, ...]} a batch of events, {module} the compiled Wasm module (when it was not passed in processorOptions).
    Back to the main thread (live context only): {st: 1, l, r, m} about 30 times a second: output peaks of the left / right channel since the last message, and a bit mask of the sounding voices.
-   event = {k, ...}: k 'p' {i, v} parameter / 'c' {i, v} config / 'on' {i, n, vel, g, r} voice down / 'off' {i} voice up / 'ks' {i} LFO key sync / 'la' {i, v} (tests) advance an LFO by v seconds. An event with t (context seconds) is applied at the first
-   block that starts at or after t (the offline tests use this); live events have no t and are applied at once. */
+   event = {k, ...}: k 'p' {i, v} parameter (Synth1 index 0..98 native value, 99 = master volume, v = -9999: the default) / 'tempo' {v} BPM / 'on' {n, vel 1..127} / 'off' {n} / 'sus' {v} sustain pedal /
+   'cc' {i, v} / 'bend' {v: 0..16383} / 'pr' {v} channel pressure / 'panic' all notes off / 'pl' a patch load starts. An event with t (context seconds) is applied at the first block that starts
+   at or after t (the offline tests use this); live events have no t and are applied at once. Voice allocation, mono / legato, portamento and the arpeggiator are inside the core. */
 class ElitaCore extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -17,12 +18,22 @@ class ElitaCore extends AudioWorkletProcessor {
     if (o.init) this.queue(o.init);                      // initial state and (offline) timed events: present from the first block on
   }
   boot(module) {
-    const e = this.e = new WebAssembly.Instance(module, {}).exports;
+    try { this.boot2(module); } catch (err) { this.port.postMessage({error: String(err && err.message || err)}); }
+  }
+  boot2(module) {
+    const stubs = {};                                    // the module imports a few WASI functions (fd_write ...) that libc++ links in; the engine never calls them
+    WebAssembly.Module.imports(module).forEach(i => { (stubs[i.module] = stubs[i.module] || {})[i.name] = () => 0; });
+    const e = this.e = new WebAssembly.Instance(module, stubs).exports;
+    if (e._initialize) e._initialize();
     e.ec_init(sampleRate);
-    this.l = new Float32Array(e.memory.buffer, e.ec_out_l(), 1024);
-    this.r = new Float32Array(e.memory.buffer, e.ec_out_r(), 1024);
+    this.views();
     this.ready = true;
     this.port.postMessage({ready: true});
+  }
+  views() {                                              // the output buffers live in Wasm memory: look again if the memory has grown
+    const e = this.e;
+    this.l = new Float32Array(e.memory.buffer, e.ec_out_l(), 1024);
+    this.r = new Float32Array(e.memory.buffer, e.ec_out_r(), 1024);
   }
   queue(list) {
     for (const ev of list) {
@@ -33,12 +44,16 @@ class ElitaCore extends AudioWorkletProcessor {
   apply(ev) {
     const e = this.e; if (!e) return;
     switch (ev.k) {
-      case 'p': e.ec_set_param(ev.i, ev.v); break;
-      case 'c': e.ec_set_cfg(ev.i, ev.v); break;
-      case 'on': e.ec_voice_down(ev.i, ev.n, ev.vel, ev.g, ev.r); break;
-      case 'off': e.ec_voice_up(ev.i); break;
-      case 'ks': e.ec_lfo_sync(ev.i); break;                   // LFO key sync
-      case 'la': e.ec_lfo_advance(ev.i, ev.v); break;          // tests: advance a free-running LFO by v seconds
+      case 'p': e.ec_set_param(ev.i, Math.round(ev.v)); break;
+      case 'tempo': e.ec_set_tempo(ev.v); break;
+      case 'on': e.ec_note_on(ev.n, ev.vel); break;
+      case 'off': e.ec_note_off(ev.n); break;
+      case 'sus': e.ec_sustain(ev.v ? 1 : 0); break;
+      case 'cc': e.ec_cc(ev.i, ev.v); break;
+      case 'bend': e.ec_bend(ev.v); break;
+      case 'pr': e.ec_pressure(ev.v); break;
+      case 'panic': e.ec_panic(); break;
+      case 'pl': e.ec_patch_begin(); break;
       default: break;
     }
   }
@@ -46,8 +61,9 @@ class ElitaCore extends AudioWorkletProcessor {
     const out = outputs[0];
     if (!this.ready || !out || !out.length) return true;
     while (this.pend.length && this.pend[0].t <= currentTime + 1e-9) this.apply(this.pend.shift());
-    const n = out[0].length, e = this.e;
+    const n = Math.min(out[0].length, 1024), e = this.e;
     e.ec_process(n);
+    if (this.l.buffer !== e.memory.buffer) this.views();
     if (this.status && (this.acc += n) >= sampleRate / 30) { this.acc = 0; this.port.postMessage({st: 1, l: e.ec_peak_l(), r: e.ec_peak_r(), m: e.ec_voice_mask() >>> 0}); }   // about 30 times a second
     out[0].set(this.l.subarray(0, n));
     if (out[1]) out[1].set(this.r.subarray(0, n));
