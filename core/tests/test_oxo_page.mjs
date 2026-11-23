@@ -69,31 +69,20 @@ ok(lv3 && lv3.l > 0.01, 'a built-in patch sounds in the page (peak L ' + (lv3 &&
   await pg.click('#pset'); await pg.click('#setdrag button[data-dm="v"]'); ok(await pg.evaluate(() => window.ELITA.dragMode) === 'v' && /Value drag/.test(await pg.evaluate(() => document.getElementById('setdlg').innerText)), 'Settings: Value drag buttons switch the mode');
   await pg.keyboard.press('Escape'); await pg.evaluate(() => window.ELITA.setDragMode('h'));
 }
-// knob styles: built-in SVG knob (default) and the NexusUI dial (loaded on demand); same drag feel, values survive switching
+// built-in SVG knobs (NexusUI is gone): drag, wheel, double-click, registration
 {
-  const kdrag = async (no, dy) => { const bb = await (await pg.$('.w[data-no="' + no + '"] svg')).boundingBox(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
-    await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x, y + dy / 2, {steps: 3}); await pg.mouse.move(x, y + dy, {steps: 3}); await pg.mouse.up(); await pg.waitForTimeout(80); };
   const val = no => pg.evaluate(n => +window.ELITA.params[n], no);
-  ok(await pg.evaluate(() => window.ELITA.knobStyle) === 'own' && !(await pg.evaluate(() => !!window.Nexus)), 'knob style defaults to built-in and NexusUI is not loaded');
-  const nk = await pg.evaluate(() => document.querySelectorAll('.w[data-no] svg').length); ok(nk > 40, 'built-in knobs drawn (' + nk + ')');
-  const res = {};
-  for (const st of ['own', 'nexus']) {
-    ok(await pg.evaluate(s => window.ELITA.setKnobStyle(s), st) === true, 'switch to ' + st);
-    await pg.evaluate(() => window.ELITA.setValue(5, 60)); await kdrag(5, -9);
-    res[st] = await val(5); await pg.evaluate(() => window.ELITA.setValue(5, 60));
-    await pg.hover('.w[data-no="5"]'); await pg.mouse.wheel(0, -100); await pg.waitForTimeout(80); const wv = await val(5);
-    await pg.dblclick('.w[data-no="5"]'); await pg.waitForTimeout(80);
-    ok(wv === 61 && await val(5) === 0, st + ': wheel +1 (' + wv + '), double-click -> default (' + await val(5) + ')');
-    ok(await pg.evaluate(() => window.ELITA.dials.every(d => d.element.parentElement.dataset.no !== undefined)) && await pg.evaluate(() => window.ELITA.dials.length) === nk, st + ': dials registered (' + nk + ')');
-  }
-  console.log('     drag 9px up from 60: own ->', res.own, ' nexus ->', res.nexus);
-  ok(Math.abs(res.own - res.nexus) <= 5 && res.own > 60, 'drag feel matches between styles');
-  await pg.evaluate(() => window.ELITA.setValue(12, 99)); await pg.evaluate(() => window.ELITA.setKnobStyle('own'));
-  ok(await val(12) === 99 && await pg.evaluate(() => window.ELITA.dials.length) === nk, 'values survive switching back (' + await val(12) + ')');
-  ok(await pg.evaluate(() => localStorage.getItem('elita.knobStyle')) === 'own', 'knob style is remembered');
-  await pg.click('#pset'); await pg.click('#setknob button[data-ks="nexus"]'); await pg.waitForTimeout(300);
-  ok(await pg.evaluate(() => window.ELITA.knobStyle) === 'nexus', 'Settings: Knob style buttons switch the style'); await pg.keyboard.press('Escape');
-  await pg.evaluate(() => window.ELITA.setKnobStyle('own'));
+  ok(await pg.evaluate(() => typeof window.Nexus === 'undefined'), 'NexusUI is not loaded');
+  const nk = await pg.evaluate(() => document.querySelectorAll('.w[data-no] svg').length); ok(nk > 40, 'knobs drawn (' + nk + ')');
+  await pg.evaluate(() => window.ELITA.setValue(5, 60));
+  const bb = await (await pg.$('.w[data-no="5"] svg')).boundingBox(), x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
+  await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x, y - 4, {steps: 2}); await pg.mouse.move(x, y - 9, {steps: 3}); await pg.mouse.up(); await pg.waitForTimeout(80);
+  ok(await val(5) === 98, 'drag 9px up from 60 -> ' + await val(5) + ' (expect 98: the whole range = one knob height)');
+  await pg.evaluate(() => window.ELITA.setValue(5, 60)); await pg.hover('.w[data-no="5"]'); await pg.mouse.wheel(0, -100); await pg.waitForTimeout(80); const wv = await val(5);
+  await pg.dblclick('.w[data-no="5"]'); await pg.waitForTimeout(80);
+  ok(wv === 61 && await val(5) === 0, 'wheel +1 (' + wv + '), double-click -> default (' + await val(5) + ')');
+  ok(await pg.evaluate(() => window.ELITA.dials.length) === nk && await pg.evaluate(() => window.ELITA.dials.every(d => d.element.parentElement.dataset.no !== undefined)), 'every knob is registered (' + nk + ')');
+  await pg.evaluate(() => window.ELITA.setValue(12, 99)); ok(await pg.evaluate(() => window.ELITA.dials.find(d => d.element.parentElement.dataset.no === '12').value) === 99, 'setValue moves the knob');
 }
 ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.3', 'version label ver 0.6.3');
 ok(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

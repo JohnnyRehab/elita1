@@ -1,9 +1,9 @@
-/* ELITA-1 built-in knob (SVG). A look-alike of the NexusUI Dial used so far: a dark disc, a pie that fills from the top in both directions, an accent line and screw.
+/* ELITA-1 built-in knob (SVG). Drawn after the NexusUI Dial that earlier versions used (see THIRD_PARTY_NOTICES.md): a dark disc, a pie that fills from the top in both directions, an accent line and screw.
    Interaction is the same as before: drag up/down (relative; the whole range takes one knob height of travel). Wheel / double-click are handled by js/ui.js.
    ELITA_KNOB.create(parent, {size, min, max, value}) -> {value (get/set, set also fires 'change'), on('change', fn), colorize('accent'|'fill', color), element, destroy()} */
 (function () {
   const NS = 'http://www.w3.org/2000/svg', el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const arc = (cx, cy, r, a0, a1) => {   // same arc as NexusUI: angles in radians, y up; from a1 back to a0, counter-clockwise on screen
+  const arc = (cx, cy, r, a0, a1) => {   // same arc as the NexusUI Dial: angles in radians, y up; from a1 back to a0, counter-clockwise on screen
     const p = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)], s = p(r, a1), e = p(r, a0);
     return 'M ' + s[0] + ' ' + s[1] + ' A ' + r + ' ' + r + ' 0 0 0 ' + e[0] + ' ' + e[1];
   };
@@ -37,7 +37,7 @@
     svg.addEventListener('pointerdown', e => { if (e.button !== 0) return; drag = {id: e.pointerId, y: e.clientY}; nv = (val - min) / (max - min); try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
     svg.addEventListener('pointermove', e => {
       if (!drag || e.pointerId !== drag.id) return;
-      nv = clip(nv + (drag.y - e.clientY) / size, 0, 1); drag.y = e.clientY;      // relative: the whole range = one knob height of travel (as the old NexusUI dial)
+      nv = clip(nv + (drag.y - e.clientY) / size, 0, 1); drag.y = e.clientY;      // relative: the whole range = one knob height of travel (as the NexusUI dial did)
       const v = Math.round(min + nv * (max - min)); if (v !== val) { val = v; paint(); fire(); }
     });
     const end = e => { if (drag && e.pointerId === drag.id) drag = null; };

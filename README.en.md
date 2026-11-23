@@ -7,7 +7,7 @@
 > - **The sound engine uses [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT License, © 2026 Francois Chabloz).** This project is not affiliated with the author of Oxo Synth2 and is not endorsed by them. The copyright notice and the full license text are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [core/NOTICE-OxoSynth2.md](core/NOTICE-OxoSynth2.md).
 
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
-The panel is built with NexusUI.js and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
+The panel is built with plain HTML / SVG / CSS and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
 
 > **ver 0.6.3 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
 
@@ -50,7 +50,7 @@ python3 -m http.server 8000
 # open http://localhost:8000/index.html in the browser
 ```
 
-NexusUI and the Wasm core are bundled, so it works without a network connection.
+Everything it needs, including the Wasm core, is bundled, so it works without a network connection.
 
 Click once inside the page or press a key to start the audio (a browser autoplay restriction).
 
@@ -172,7 +172,7 @@ The "theme" button at the bottom of Patch Parameters opens the colour window.
 - Colour pickers (about 30 colours) change one colour at a time. A changed colour gets a "•". "reset colours" returns to the theme's colours.
 - "export .json" saves the colours to a file and "import .json" loads them (so they can be shared).
 - The chosen theme and edited colours are saved in this browser (`localStorage`). Nothing is sent anywhere.
-- How it works: all colours are CSS variables (`:root` in `css/style.css`); `css/themes.css` overrides them per theme and `js/theme.js` handles switching and the window. The knobs (NexusUI) and the oscilloscope also read the variables, so they change together. To add your own theme, write `:root[data-theme="name"]{ ... }` in `css/themes.css` and add the name to `THEMES` in `js/theme.js`.
+- How it works: all colours are CSS variables (`:root` in `css/style.css`); `css/themes.css` overrides them per theme and `js/theme.js` handles switching and the window. The knobs and the oscilloscope also read the variables, so they change together. To add your own theme, write `:root[data-theme="name"]{ ... }` in `css/themes.css` and add the name to `THEMES` in `js/theme.js`.
 
 ## Structure
 
@@ -192,8 +192,7 @@ elita1/
 └── js/
     ├── loader.js       checks that the browser can run the Wasm core and loads the scripts in order (console message if it cannot)
     ├── core/           the browser side of the C++ / Wasm core (core-engine.js, core-worklet.js, the built oxo_core.wasm)
-    ├── NexusUI.js      NexusUI (bundled)
-    ├── knob.js         built-in SVG knob (replaces the NexusUI Dial; switchable in Settings)
+    ├── knob.js         SVG knob (replaces the NexusUI Dial used up to ver 0.6.2)
     ├── ui.js           the panel; registers every knob by its Synth1 parameter number
     ├── bpm.js          the BPM box (`ELITA.setBpm` / `ELITA.bpm`)
     ├── keymap.js       PC key assignment data (ELITA.keymap)
@@ -225,7 +224,7 @@ ELITA.loadSy1(text)   // load .sy1 text
 
 The only sound engine is the **C++ / Wasm core** (`js/core/core-engine.js`). It receives `ELITA.onChange` and sends the parameters and notes to the core inside one AudioWorklet. Voice allocation, portamento, unison, the arpeggiator, MIDI handling and the effects all run inside the core. The panel and the sound engine are separate, so the engine can be replaced on its own. `js/loader.js` checks the browser at start-up and, if it cannot run the core, prints `console.error('[ELITA] No sound: …')`.
 
-**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Value drag" (direction of drag editing: left/right, up/down or off), "Knob style" (built-in or NexusUI knob, for comparison), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
+**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
 
 Signal path:
 
@@ -269,7 +268,7 @@ ELITA-1 is modelled on the soft synth **Synth1** by Daichi (Ichiro Toda), with r
 ## Libraries used
 
 - **Sound engine: [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT License, © 2026 Francois Chabloz).** Its `EngineCore/` is bundled in `core/oxo/` (the only change: two `std::mutex` uses removed) and connected to the AudioWorklet by `core/oxo_core.cpp`. The Wasm is built with zig, which includes libc++
-- [NexusUI](https://nexus-js.github.io/ui/) 2.1.6 (MIT License)
+- NexusUI 2.1.6 (MIT License): its code is no longer bundled since ver 0.6.3. `js/knob.js` was written after the NexusUI Dial's drawing, so only the permission notice is kept in THIRD_PARTY_NOTICES.md
 - [destyle.css](https://github.com/nicolas-cusan/destyle.css) 2.0.2 (MIT License)
 
 The copyright notices and full license texts of these are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

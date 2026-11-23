@@ -8,11 +8,11 @@ The in-app "UPDATED" window reads the Japanese `history.md`; this file is the En
 
 ## ver 0.6.3 — 2026.11.23
 
-**The knobs can now be switched to a built-in one that does not use NexusUI (for comparison).**
+**NexusUI is removed.** The knobs are now our own SVG knobs.
 
-- **Built-in knob:** the new `js/knob.js` draws the knob in SVG. It has the same shape as the NexusUI Dial (disc, pie filling from the top, needle, screw) and the same vertical drag, wheel and double-click operation. Drawn side by side with the same values, not a single pixel differed on screen. In vertical drag, NexusUI reacts about one pixel later at the start, so a 9-pixel drag ends about 4 units lower.
-- **"Knob style" in Settings:** choose "Built-in" (default) or "NexusUI". The choice is saved, and values are kept when switching. NexusUI.js is loaded only when chosen (it is not loaded by default).
-- **NexusUI.js has not been removed.** The plan is to compare and then decide whether to keep it.
+- **NexusUI.js removed:** `js/NexusUI.js` (about 856 KB) is gone. The unpacked size of the package drops from about 2.28 MB to about 1.42 MB, and the zip from about 881 KB to about 714 KB.
+- **Built-in knob:** the new `js/knob.js` draws the same shape as the NexusUI Dial (disc, pie filling from the top, needle, screw) with the same vertical drag, wheel and double-click operation. Drawn side by side with the same values, not a single pixel differed on screen. In vertical drag NexusUI reacted about one pixel later at the start, so a 9-pixel drag ends about 4 units higher with the built-in knob.
+- **Notices and README:** the NexusUI row in `THIRD_PARTY_NOTICES.md` now says the code is no longer bundled; because `js/knob.js` was written after the drawing of the NexusUI Dial, only the permission notice is kept. The README intro, structure list, library list and the "NexusUI.js" wording at the top and bottom of the page were updated too.
 
 ## ver 0.6.2 — 2026.11.23
 

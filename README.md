@@ -7,7 +7,7 @@
 > - **音のエンジンには [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT License、© 2026 Francois Chabloz）を使用しています。** 本プロジェクトは Oxo Synth2 の作者とも無関係で、作者による承認や推奨を受けたものではありません。著作権表示とライセンス全文は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) と [core/NOTICE-OxoSynth2.md](core/NOTICE-OxoSynth2.md) にあります。
 
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザー。
-画面は NexusUI.js、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
+画面は自前の HTML / SVG / CSS、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
 
 > **ver 0.6.3（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
 
@@ -50,7 +50,7 @@ python3 -m http.server 8000
 # ブラウザで http://localhost:8000/index.html を開く
 ```
 
-NexusUI と Wasm コアは同梱しているので、ネットワーク接続なしで動きます。
+Wasm コアなど必要なものはすべて同梱しているので、ネットワーク接続なしで動きます。
 
 画面内を一度クリックするか鍵盤を押すと、オーディオが始まります（ブラウザの自動再生規制のため）。
 
@@ -172,7 +172,7 @@ Patch Parameters 下部の「theme」ボタンで、配色のウィンドウが�
 - 色ごとのカラーピッカー（約 30 色）で、1 色ずつ変えられます。変えた色には「•」がつきます。「reset colours」でテーマの色に戻します。
 - 「export .json」で配色をファイルに保存、「import .json」で読み込み（他の人と共有できます）。
 - 選んだテーマと変更した色は、このブラウザに保存されます（`localStorage`）。どこにも送信しません。
-- 仕組み: 色はすべて CSS 変数（`css/style.css` の `:root`）で、`css/themes.css` がテーマごとに上書きし、`js/theme.js` が切り替えとウィンドウを受け持ちます。つまみ（NexusUI）とオシロスコープも変数を読むので、一緒に変わります。自分のテーマを足すときは、`css/themes.css` に `:root[data-theme="名前"]{ ... }` を書き、`js/theme.js` の `THEMES` に名前を加えます。
+- 仕組み: 色はすべて CSS 変数（`css/style.css` の `:root`）で、`css/themes.css` がテーマごとに上書きし、`js/theme.js` が切り替えとウィンドウを受け持ちます。つまみとオシロスコープも変数を読むので、一緒に変わります。自分のテーマを足すときは、`css/themes.css` に `:root[data-theme="名前"]{ ... }` を書き、`js/theme.js` の `THEMES` に名前を加えます。
 
 ## 構成
 
@@ -192,8 +192,7 @@ elita1/
 └── js/
     ├── loader.js       ブラウザーが Wasm コアを動かせるか確かめ、スクリプトを順に読み込む（動かせないときはコンソールにメッセージ）
     ├── core/           C++ / Wasm コアのブラウザー側（core-engine.js、core-worklet.js、ビルド済み oxo_core.wasm）
-    ├── NexusUI.js      NexusUI（同梱）
-    ├── knob.js         内蔵の SVG つまみ（NexusUI の Dial の代わり。Settings で切り替え）
+    ├── knob.js         SVG のつまみ（ver 0.6.2 まで使っていた NexusUI の Dial の代わり）
     ├── ui.js           画面。つまみを Synth1 のパラメータ番号で登録
     ├── bpm.js          BPM 欄（`ELITA.setBpm` / `ELITA.bpm`）
     ├── keymap.js       PC キーの割り当てデータ（ELITA.keymap）
@@ -225,7 +224,7 @@ ELITA.loadSy1(text)   // .sy1 のテキストを読み込む
 
 音源は **C++ / Wasm コア**（`js/core/core-engine.js`）だけです。`ELITA.onChange` を受けて、1 つの AudioWorklet の中のコアにパラメーターとノートを送ります。ボイスの割り当て、ポルタメント、unison、アルペジエーター、MIDI の処理、エフェクトは、すべてコアの中で行います。画面と音源が分かれているので、音源だけ差し替えられます。`js/loader.js` が起動時にブラウザーを確かめ、使えないときは `console.error('[ELITA] No sound: …')` を出します。
 
-**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Knob style」（つまみの実装: 内蔵 / NexusUI。見た目と操作感の比較用）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
+**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
 
 信号経路:
 
@@ -269,7 +268,7 @@ ELITA-1 は、Daichi（Ichiro Toda）氏のソフトシンセ **Synth1** を手�
 ## 使用ライブラリ
 
 - **音のエンジン: [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT License、© 2026 Francois Chabloz）。** `EngineCore/` を `core/oxo/` に同梱し（変更は `std::mutex` を外した 2 か所だけ）、`core/oxo_core.cpp` で AudioWorklet につなぎます。Wasm は libc++ を含めて zig でビルドします
-- [NexusUI](https://nexus-js.github.io/ui/) 2.1.6（MIT License）
+- NexusUI 2.1.6（MIT License）: ver 0.6.3 からコードは同梱していません。`js/knob.js` が NexusUI の Dial の描画を参考にしているため、許諾文だけ THIRD_PARTY_NOTICES.md に残しています
 - [destyle.css](https://github.com/nicolas-cusan/destyle.css) 2.0.2（MIT License）
 
 各ライブラリの著作権表示とライセンス全文は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあります。
