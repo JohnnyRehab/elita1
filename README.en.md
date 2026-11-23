@@ -9,9 +9,9 @@
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
 The panel is built with NexusUI.js and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
 
-> **ver 0.6.1 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
+> **ver 0.6.2 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
 
-Current version: **ver 0.6.1** (see [history.en.md](history.en.md) for what changed)
+Current version: **ver 0.6.2** (see [history.en.md](history.en.md) for what changed)
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -32,7 +32,7 @@ Current version: **ver 0.6.1** (see [history.en.md](history.en.md) for what chan
 - Play with the on-screen keyboard and the PC keyboard (with octave shift). Can also be played from external MIDI devices and sequencers (MIDI input, CC learn, clock sync)
 - Oscilloscope display of the output waveform
 - **Sound engine**: the **Oxo Synth2 core (C++ compiled to Wasm)**; the whole engine runs in one AudioWorklet. There is no switch and no fallback engine. If the browser does not support AudioWorklet / WebAssembly, the panel works but there is no sound (the console and Settings say so). See [core/README.md](core/README.md) (Japanese)
-- **Settings**: key configuration and a note on the sound engine. There are no sound options (the standard engine is the Oxo Synth2 core)
+- **Settings**: value-drag direction, key configuration and a note on the sound engine. There are no sound options (the standard engine is the Oxo Synth2 core)
 - **Themes**: 4 colour themes, with per-colour editing, export and import
 - **MIDI input** (CC learn, BPM sync from MIDI clock), session log, and `.sy1` export
 - Click "UPDATED" at the top of the screen to see the latest entry of `history.md` (`show all` for the whole history). The in-app viewer shows the Japanese `history.md`; the English version is [history.en.md](history.en.md).
@@ -126,6 +126,15 @@ Notes are played through `engine.rawOn` / `rawOff`, so MML notes are not broken 
 - Click the patch display (LCD) at the bottom to choose a patch from the selected folder directly (if no folder is selected, it opens the folder picker). ↑↓ to move, Enter to confirm, Esc to close
 - LCD-style buttons go to the next item on click, the previous one on right-click, and also with the wheel. For the Effect / Delay / Chorus type, a click opens a selection list so you can pick directly (right-click and wheel still move one step at a time)
 
+### Drag editing of values (Patch Parameters)
+
+Besides typing, **you can change a value by dragging the mouse over its box** in Patch Parameters. A small `↔` (or `↕`) mark to the right of the box and the pointer shape show that it can be dragged.
+
+- The direction is chosen in Settings under "Value drag": **left / right (drag right = larger)** (default), **up / down (drag up = larger)** or **off**. The choice is remembered
+- Hold Shift while dragging to move 4 times faster
+- A plain click still lets you type as before (a movement under 3 pixels is not a drag)
+- Parameters with few steps, such as wave or on/off, need a longer pull per step
+
 ### MIDI input (play from a sequencer in another app or tab)
 
 Press "MIDI ●" to the right of the patch display to open the settings panel (Chrome / Edge only; Safari does not support Web MIDI). The first time, the browser asks for permission to use MIDI.
@@ -196,7 +205,7 @@ elita1/
     ├── log.js          session log recording (saved as txt)
     ├── midi.js         MIDI input (Web MIDI, CC learn, clock sync)
     ├── theme.js        colour theme switching and colour editing
-    ├── settings.js     Settings window (Key config and a note on the engine; no sound options)
+    ├── settings.js     Settings window (value-drag direction, Key config and a note on the engine; no sound options)
     └── keyconfig.js    Key config window
 ```
 
@@ -215,7 +224,7 @@ ELITA.loadSy1(text)   // load .sy1 text
 
 The only sound engine is the **C++ / Wasm core** (`js/core/core-engine.js`). It receives `ELITA.onChange` and sends the parameters and notes to the core inside one AudioWorklet. Voice allocation, portamento, unison, the arpeggiator, MIDI handling and the effects all run inside the core. The panel and the sound engine are separate, so the engine can be replaced on its own. `js/loader.js` checks the browser at start-up and, if it cannot run the core, prints `console.error('[ELITA] No sound: …')`.
 
-**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has only "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
+**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
 
 Signal path:
 

@@ -1,5 +1,6 @@
 /* Text list of every patch parameter, next to the panel. Follows the panel live (ELITA.params / ELITA.onChange); each value is also a text box:
-   type a number and press Enter (or leave the box) to change the parameter; ↑/↓ = ±1 (Shift ±8); Esc = cancel. */
+   type a number and press Enter (or leave the box) to change the parameter; ↑/↓ = ±1 (Shift ±8); Esc = cancel.
+   Drag on a value box to change it (direction chosen in Settings: left-right / up-down / off; Shift = coarse). */
 (function () {
   const E = window.ELITA, $ = id => document.getElementById(id), box = $('plist');
   const onoff = ['off', 'on'];
@@ -30,11 +31,23 @@
     '<div class="pn"><b id="pn1">Init patch</b><span id="pn2">&nbsp;</span></div>' +
     '<div class="tools"><label><input type="checkbox" id="onlych"> changed only</label><button type="button" id="pexp" title="save the current panel as a Synth1 .sy1 patch">export .sy1</button></div>' +
     '<div class="scroll" id="pscroll"></div>' +
-    '<div class="foot"><span><i class="sw1" style="background:var(--led)"></i>changed from default</span><span style="opacity:.6">– not used = engine ignores it</span></div>';
+    '<div class="foot"><span><i class="sw1" style="background:var(--led)"></i>changed from default</span><span style="opacity:.6">– not used = engine ignores it</span></div>' +
+    '<div class="foot dgf"><span id="dghint"></span></div>';
   // allowed range per parameter (default 0..127). Typed values are clamped to it.
   const RNG = {9: [-24, 24], 93: [1, 8], 94: [1, 32], 0: [0, 3], 1: [0, 4], 14: [0, 4], 31: [1, 4], 32: [0, 3], 38: [0, 2], 41: [0, 7], 46: [0, 7], 42: [0, 5], 47: [0, 5], 64: [1, 4], 71: [0, 2], 78: [0, 9], 82: [0, 2], 96: [0, 3], 97: [0, 1]};
   [4, 6, 7, 10, 24, 57, 58, 59, 65, 66, 67, 68, 69, 70, 73, 74, 77].forEach(n => RNG[n] = [0, 1]);
   const rng = no => RNG[no] || [0, 127];
+  // drag-to-edit: E.dragMode = 'h' (left-right, right = up) | 'v' (up-down, up = up) | 'off'. Saved in localStorage (optional).
+  let dm = 'h'; try { const s = localStorage.getItem('elita.dragMode'); if (s === 'h' || s === 'v' || s === 'off') dm = s; } catch (e) {}
+  E.dragMode = dm;
+  const HINT = {h: 'drag a value left / right to change it', v: 'drag a value up / down to change it', off: 'drag editing is off (Settings)'};
+  E.setDragMode = m => {
+    if (m !== 'h' && m !== 'v' && m !== 'off') return;
+    E.dragMode = m; try { localStorage.setItem('elita.dragMode', m); } catch (e) {}
+    box.classList.remove('dg-h', 'dg-v', 'dg-off'); box.classList.add('dg-' + m);
+    const h = $('dghint'); if (h) h.textContent = HINT[m];
+    box.querySelectorAll('.vi').forEach(i => i.title = m === 'off' ? '' : HINT[m] + ' (Shift = coarse)');
+  };
   function commit(o, inp, text) {
     const t = String(text).trim(), n = /^[-+]?\d+$/.test(t) ? parseInt(t, 10) : NaN;
     if (isNaN(n)) { inp.value = E.params[o.no]; return; }                       // not a number: put the old value back
@@ -49,7 +62,7 @@
       if (gt) { const h = document.createElement('h4'); h.textContent = gt; s.append(h); }
       items.forEach(([no, label, dec]) => {
         const r = document.createElement('div'); r.className = 'r';
-        r.innerHTML = '<span class="no">' + (no === 'vol' ? '' : '#' + no) + '</span><span class="nm">' + label + '</span><span class="v"><em></em><input class="vi" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="' + label + '"></span>';
+        r.innerHTML = '<span class="no">' + (no === 'vol' ? '' : '#' + no) + '</span><span class="nm">' + label + '</span><span class="v"><em></em><input class="vi" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="' + label + '"><i class="dg" aria-hidden="true"></i></span>';
         s.append(r); const inp = r.querySelector('input'), o = {no, label, dec, r, v: r.lastChild, em: r.querySelector('em'), inp, sec: s, title};
         const neg = rng(no)[0] < 0;                                  // only parameters with a negative range (key shift) accept a minus sign
         inp.maxLength = 3;
@@ -64,10 +77,29 @@
           else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const d = (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 8 : 1); commit(o, inp, (+inp.value || 0) + d); inp.select(); }
           e.stopPropagation();   // keep typing from reaching the piano / patch-switch key handlers
         });
+        // drag on the box: past 3 px along the chosen axis the value follows the pointer (a plain click still places the caret as before)
+        let ds = null;
+        inp.addEventListener('pointerdown', e => {
+          if (E.dragMode === 'off' || e.button !== 0) return;
+          ds = {id: e.pointerId, x: e.clientX, y: e.clientY, v: +E.params[no] || 0, on: false};
+        });
+        inp.addEventListener('pointermove', e => {
+          if (!ds || e.pointerId !== ds.id) return;
+          const h = E.dragMode === 'h', d = h ? e.clientX - ds.x : ds.y - e.clientY;
+          if (!ds.on) { if (Math.abs(d) < 3) return; ds.on = true; try { inp.setPointerCapture(e.pointerId); } catch (x) {} o.r.classList.add('dr'); document.body.classList.add('dragging-' + E.dragMode); getSelection().removeAllRanges(); }
+          const [lo, hi] = rng(no), px = (hi - lo) <= 8 ? 14 : 2.5;   // few-step parameters (wave, on/off…) need a longer pull per step
+          const k = Math.round(d / (e.shiftKey ? px / 4 : px));       // Shift = 4x coarser
+          commit(o, inp, ds.v + k);
+          e.preventDefault();
+        });
+        const end = e => { if (!ds || (e && e.pointerId !== ds.id)) return; const was = ds.on; ds = null; o.r.classList.remove('dr'); document.body.classList.remove('dragging-h', 'dragging-v'); if (was) inp.select(); };
+        inp.addEventListener('pointerup', end); inp.addEventListener('pointercancel', end); inp.addEventListener('lostpointercapture', end);
+        inp.addEventListener('selectstart', e => { if (ds && ds.on) e.preventDefault(); });
         rows.push(o);
       });
     });
   });
+  E.setDragMode(E.dragMode);
   let q = false, used = null;
   function render() {
     q = false;

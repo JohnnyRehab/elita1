@@ -1,4 +1,4 @@
-// Real-page test of v0.6.1 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
+// Real-page test of v0.6.2 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
 // usage: node core/tests/test_oxo_page.mjs
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -44,6 +44,31 @@ ok(await pg.evaluate(() => document.getElementById('pidx').textContent) === '032
 await pg.evaluate(() => window.ELITA.engine.noteOn(60, 0.9)); await pg.waitForTimeout(800);
 const lv3 = await pg.evaluate(() => window.ELITA.engine.levels()); await pg.evaluate(() => window.ELITA.engine.allOff());
 ok(lv3 && lv3.l > 0.01, 'a built-in patch sounds in the page (peak L ' + (lv3 && lv3.l.toFixed(3)) + ')');
-ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.1', 'version label ver 0.6.1');
+// drag-to-edit on the Patch Parameters value boxes
+{
+  const drag = async (no, dx, dy, shift) => {
+    const bb = await (await pg.$('#plist .r:has(.no:text-is("#' + no + '")) input.vi')).boundingBox(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
+    if (shift) await pg.keyboard.down('Shift');
+    await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + dx / 2, y + dy / 2, {steps: 4}); await pg.mouse.move(x + dx, y + dy, {steps: 4}); await pg.mouse.up();
+    if (shift) await pg.keyboard.up('Shift'); await pg.waitForTimeout(100);
+  };
+  const val = no => pg.evaluate(n => +window.ELITA.params[n], no);
+  await pg.evaluate(() => { window.ELITA.setValue(5, 50); }); 
+  ok(await pg.evaluate(() => window.ELITA.dragMode) === 'h', 'drag mode defaults to left/right');
+  await drag(5, 25, 0); ok(await val(5) === 60, 'drag right 25px: #5 50 -> ' + await val(5) + ' (expect 60)');
+  await drag(5, -25, 0); ok(await val(5) === 50, 'drag left 25px: back to ' + await val(5));
+  await drag(5, 0, -60); ok(await val(5) === 50, 'horizontal mode ignores vertical drag (' + await val(5) + ')');
+  await pg.evaluate(() => window.ELITA.setValue(5, 120)); await drag(5, 40, 0); ok(await val(5) === 127, 'drag is clamped at the maximum (' + await val(5) + ')');
+  await drag(5, 0, 0); ok(await val(5) === 127, 'a plain click does not change the value');
+  await pg.evaluate(() => window.ELITA.setDragMode('v')); await pg.evaluate(() => window.ELITA.setValue(5, 50));
+  await drag(5, 0, -25); ok(await val(5) === 60, 'up/down mode: drag up 25px -> ' + await val(5) + ' (expect 60)');
+  await drag(5, 40, 0); ok(await val(5) === 60, 'up/down mode ignores horizontal drag');
+  await pg.evaluate(() => window.ELITA.setDragMode('off')); await drag(5, 0, -50); ok(await val(5) === 60, 'off: no change');
+  ok(await pg.evaluate(() => window.ELITA.dragMode) === 'off' && await pg.evaluate(() => localStorage.getItem('elita.dragMode')) === 'off', 'mode is remembered');
+  await pg.evaluate(() => window.ELITA.setDragMode('h')); await pg.evaluate(() => window.ELITA.setValue(0, 1)); await drag(0, 14, 0); ok(await val(0) === 2, 'few-step parameter (wave): 14px = 1 step (' + await val(0) + ')');
+  await pg.click('#pset'); await pg.click('#setdrag button[data-dm="v"]'); ok(await pg.evaluate(() => window.ELITA.dragMode) === 'v' && /Value drag/.test(await pg.evaluate(() => document.getElementById('setdlg').innerText)), 'Settings: Value drag buttons switch the mode');
+  await pg.keyboard.press('Escape'); await pg.evaluate(() => window.ELITA.setDragMode('h'));
+}
+ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.2', 'version label ver 0.6.2');
 ok(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close(); console.log(fail ? fail + ' FAILED' : 'all passed'); process.exit(fail ? 1 : 0);

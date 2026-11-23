@@ -6,6 +6,14 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.2 — 2026.11.23
+
+**The value boxes in Patch Parameters can now be changed by dragging the mouse.**
+
+- **Drag editing:** drag over a value box to change it. The direction is set with the new "Value drag" item in Settings: left / right (drag right = larger, default), up / down (drag up = larger) or off. The choice is remembered. Shift makes it 4 times faster. A plain click still lets you type numbers as before.
+- **Visual cues:** a `↔` mark (`↕` in up / down mode) appears to the right of the box and the pointer changes shape. While dragging, the box gets a ring. A line at the bottom of Patch Parameters also explains the operation.
+- **Few-step parameters:** wave, on/off and similar items need a longer drag per step.
+
 ## ver 0.6.1 — 2026.11.22
 
 **Imported the updated Oxo Synth2 (commit `dd4a129`).** Only the core swap, the Wasm rebuild and the notices update were done.

@@ -9,9 +9,9 @@
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザー。
 画面は NexusUI.js、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
 
-> **ver 0.6.1（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
+> **ver 0.6.2（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
 
-現在のバージョン: **ver 0.6.1**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
+現在のバージョン: **ver 0.6.2**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -32,7 +32,7 @@ Settings の「Key config…」で、PC キーの割り当てを変えられま�
 - 画面下の鍵盤と PC キーボードで演奏（オクターブ切替あり）。外部の MIDI 機器やシーケンサーからも演奏可能（MIDI 入力、CC ラーン、クロック同期）
 - 出力波形のオシロスコープ表示
 - **サウンドエンジン**: **Oxo Synth2 のコア（C++ → Wasm）** です。音声処理の全てが 1 つの AudioWorklet 内で動きます。切り替えの項目はなく、予備のエンジンもありません。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、画面は動きますが音は出ません（その旨をコンソールと Settings に出します）。詳しくは [core/README.md](core/README.md)
-- **Settings**: キーボード設定など。サウンドエンジンの選択はありません（標準は Oxo Synth2 のコアです）
+- **Settings**: 値のドラッグ方向、キーボード設定など。サウンドエンジンの選択はありません（標準は Oxo Synth2 のコアです）
 - **テーマ**: 配色 4 種と、色ごとの編集・書き出し・読み込み
 - **MIDI 入力**（CC ラーン、MIDI クロックで BPM 同期）、セッションログ、`.sy1` の書き出し
 - 画面上部の「UPDATED」をクリックすると、`history.md` の最新の更新内容が見られます（`show all` で全履歴）。
@@ -126,6 +126,15 @@ ELITA.mml.parse(text)                     // 音は出さず {events, duration, 
 - 画面下のパッチ表示（LCD）をクリックすると、選択中のフォルダ内のパッチを一覧から直接選べます（フォルダ未選択のときはフォルダ選択）。↑↓ で移動、Enter で決定、Esc で閉じる
 - LCD 風のボタンは、クリックで次へ、右クリックで前へ、ホイールでも切り替え。Effect / Delay / Chorus の type はクリックすると選択リストが開き、直接選べます（右クリックとホイールは従来どおり 1 つずつ）
 
+### 値のドラッグ編集（Patch Parameters）
+
+右側 Patch Parameters の数値欄は、入力のほかに、**数値欄の上でマウスをドラッグして値を変えられます**。欄の右にある `↔`（または `↕`）の印と、ポインターの形が目印です。
+
+- 向きは Settings の「Value drag」で選びます: **左右（右へ引くと増える）**（初期値）/ **上下（上へ引くと増える）** / **オフ**。選んだ向きは保存されます
+- Shift を押しながらドラッグすると、4 倍の速さで動きます
+- 数値欄をただクリックしたときは、これまで通り入力できます（ドラッグ量が 3 ピクセル未満なら、ドラッグとは見なしません）
+- wave や on/off のように段数が少ない項目は、1 段あたりの距離を長くしてあります
+
 ### MIDI 入力（別のアプリやタブのシーケンサーから演奏）
 
 パッチ表示の右にある「MIDI ●」を押すと設定パネルが開きます（Chrome / Edge のみ。Safari は Web MIDI 非対応）。初回は MIDI 利用の許可が求められます。
@@ -196,7 +205,7 @@ elita1/
     ├── log.js          セッションログの記録（txt 保存）
     ├── midi.js         MIDI 入力（Web MIDI、CC ラーン、クロック同期）
     ├── theme.js        配色テーマの切り替えと色の編集
-    ├── settings.js     Settings ウィンドウ（Key config とエンジンの案内。音の設定項目はありません）
+    ├── settings.js     Settings ウィンドウ（値のドラッグ方向、Key config、エンジンの案内。音の設定項目はありません）
     └── keyconfig.js    キーコンフィグのウィンドウ
 ```
 
@@ -215,7 +224,7 @@ ELITA.loadSy1(text)   // .sy1 のテキストを読み込む
 
 音源は **C++ / Wasm コア**（`js/core/core-engine.js`）だけです。`ELITA.onChange` を受けて、1 つの AudioWorklet の中のコアにパラメーターとノートを送ります。ボイスの割り当て、ポルタメント、unison、アルペジエーター、MIDI の処理、エフェクトは、すべてコアの中で行います。画面と音源が分かれているので、音源だけ差し替えられます。`js/loader.js` が起動時にブラウザーを確かめ、使えないときは `console.error('[ELITA] No sound: …')` を出します。
 
-**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
+**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
 
 信号経路:
 

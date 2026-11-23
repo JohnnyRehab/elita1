@@ -96,3 +96,17 @@ body{ box-sizing:border-box; min-height:100vh; min-width:max-content; padding:10
 #midistat{ position:fixed; left:8px; bottom:8px; z-index:40; display:none; font:11px monospace; background:rgba(0,0,0,.8); color:#7dff9b; padding:3px 8px; border-radius:3px; pointer-events:none; }
 .learning{ outline:2px dashed var(--on); outline-offset:2px; animation:mlearn .7s steps(2) infinite; }
 @keyframes mlearn{ 50%{ outline-color:transparent; } }
+
+/* drag-to-edit cues: cursor, a small grip glyph that brightens on hover, a ring while dragging */
+#plist .v .dg{ display:inline-block; width:14px; text-align:center; font-style:normal; font-size:14px; line-height:1; vertical-align:middle; font-weight:700; opacity:.6; user-select:none; }
+#plist.dg-h .v .dg::before{ content:'\2194'; }
+#plist.dg-v .v .dg::before{ content:'\2195'; }
+#plist.dg-off .v .dg{ display:none; }
+#plist .r:hover .v .dg{ opacity:.9; }
+#plist.dg-h .v .vi{ cursor:ew-resize; touch-action:pan-y; }
+#plist.dg-v .v .vi{ cursor:ns-resize; touch-action:pan-x; }
+#plist .r.dr .v .vi{ outline:2px solid var(--on); outline-offset:-1px; user-select:none; }
+#plist .r.dr .v .dg{ opacity:1; }
+body.dragging-h, body.dragging-h *{ cursor:ew-resize !important; user-select:none; }
+body.dragging-v, body.dragging-v *{ cursor:ns-resize !important; user-select:none; }
+#plist .dgf{ opacity:.75; }

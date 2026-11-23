@@ -19,6 +19,7 @@
   const dlg = document.createElement('dialog'); dlg.id = 'setdlg';
   dlg.innerHTML = '<div class="th"><span>Settings</span><button type="button" id="setclose">close</button></div><div class="tb">' +
     '<div class="it"><h4>Sound engine</h4><p class="nt" id="setengine"></p></div>' +
+    '<div class="it"><h4>Value drag</h4><div class="sg" id="setdrag"><button type="button" data-dm="h">Left / right ↔</button><button type="button" data-dm="v">Up / down ↕</button><button type="button" data-dm="off">Off</button></div><p class="nt">Drag on a value box in Patch Parameters to change it (right or up = larger). Hold Shift for coarse steps. A plain click still lets you type.</p></div>' +
     '<div class="it"><h4>Keyboard</h4><div class="sg"><button type="button" id="setkeys">Key config…</button></div><p class="nt">Choose which PC keys play the notes (all 25 keys), shift the octave, switch patches and stop all notes.</p></div>' +
     '</div>';
   document.body.appendChild(dlg);
@@ -26,8 +27,10 @@
     const st = E.engineStatus || {ok: true};
     dlg.querySelector('#setengine').textContent = st.ok ? 'Oxo Synth2 core (MIT, © 2026 Francois Chabloz; see THIRD_PARTY_NOTICES.md): a Synth1 recreation tuned against measured renders of the original. Voices, filters, LFOs, arpeggiator and effects run in one AudioWorklet. There is nothing to choose here.' : 'No sound: ' + st.reason + '. The panel works, but no audio is produced. Please use a current Chrome, Edge, Firefox or Safari.';
   };
-  dlg.querySelector('.tb').onclick = e => { if (e.target.closest('#setkeys')) { dlg.close(); if (E.keyconfig) E.keyconfig.open(); } };
+  const paintDrag = () => dlg.querySelectorAll('#setdrag button').forEach(x => x.classList.toggle('cur', x.dataset.dm === E.dragMode));
+  dlg.querySelector('.tb').onclick = e => { const d = e.target.closest('#setdrag button'); if (d && E.setDragMode) { E.setDragMode(d.dataset.dm); paintDrag(); return; }
+    if (e.target.closest('#setkeys')) { dlg.close(); if (E.keyconfig) E.keyconfig.open(); } };
   dlg.querySelector('#setclose').onclick = () => dlg.close();
   const tools = document.querySelector('#plist .tools');
-  if (tools) { const b = document.createElement('button'); b.type = 'button'; b.id = 'pset'; b.textContent = 'settings'; b.title = 'settings: sound engine note, keyboard'; tools.appendChild(b); b.onclick = () => { paint(); dlg.showModal(); }; }
+  if (tools) { const b = document.createElement('button'); b.type = 'button'; b.id = 'pset'; b.textContent = 'settings'; b.title = 'settings: value drag direction, sound engine note, keyboard'; tools.appendChild(b); b.onclick = () => { paint(); paintDrag(); dlg.showModal(); }; }
 })();

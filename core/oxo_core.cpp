@@ -1,4 +1,4 @@
-// ELITA-1 v0.6.1 sound core: the Oxo Synth2 engine (MIT, core/oxo/, see NOTICE-OxoSynth2.md) behind the C API that js/core/core-worklet.js drives.
+// ELITA-1 v0.6.2 sound core: the Oxo Synth2 engine (MIT, core/oxo/, see NOTICE-OxoSynth2.md) behind the C API that js/core/core-worklet.js drives.
 // The engine does its own voice allocation, mono / legato, portamento, arpeggiator, MIDI routing and effects; this file only adapts it to the AudioWorklet.
 #include "oxo/Sy1Codec.hpp"
 #include "oxo/Synth.hpp"
