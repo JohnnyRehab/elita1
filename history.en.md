@@ -6,6 +6,15 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.4 — 2026.11.23
+
+**The Patch Parameters list can now be folded with a ＋ / － button.**
+
+- The － at the right of the header folds the list into a slim vertical strip (30px wide). The ＋ on the strip opens it again. The strip also shows the number of parameters changed from their defaults.
+- The main panel on the left does not move (the overall width is fixed, so the space on the right stays empty when folded).
+- The folded state is not saved. The page always starts with the list open.
+- The buttons work from the keyboard too; after a press, the focus moves to the other button.
+
 ## ver 0.6.3 — 2026.11.23
 
 **NexusUI is removed.** The knobs are now our own SVG knobs.

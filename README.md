@@ -9,9 +9,9 @@
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザー。
 画面は自前の HTML / SVG / CSS、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
 
-> **ver 0.6.3（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
+> **ver 0.6.4（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
 
-現在のバージョン: **ver 0.6.3**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
+現在のバージョン: **ver 0.6.4**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -125,6 +125,10 @@ ELITA.mml.parse(text)                     // 音は出さず {events, duration, 
 - ダブルクリックで既定値に戻す
 - 画面下のパッチ表示（LCD）をクリックすると、選択中のフォルダ内のパッチを一覧から直接選べます（フォルダ未選択のときはフォルダ選択）。↑↓ で移動、Enter で決定、Esc で閉じる
 - LCD 風のボタンは、クリックで次へ、右クリックで前へ、ホイールでも切り替え。Effect / Delay / Chorus の type はクリックすると選択リストが開き、直接選べます（右クリックとホイールは従来どおり 1 つずつ）
+
+### Patch Parameters の収納
+
+Patch Parameters の見出しの右にある **－ ボタン**を押すと、右側の一覧が細い縦の帯になります。帯の **＋ ボタン**で元に戻ります。帯には、初期値から変えたパラメーターの数も出ます。左のメインパネルの位置は変わりません。収納の状態は保存しないので、ページを開き直すと、いつも開いた状態から始まります。
 
 ### 値のドラッグ編集（Patch Parameters）
 
@@ -268,7 +272,7 @@ ELITA-1 は、Daichi（Ichiro Toda）氏のソフトシンセ **Synth1** を手�
 ## 使用ライブラリ
 
 - **音のエンジン: [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT License、© 2026 Francois Chabloz）。** `EngineCore/` を `core/oxo/` に同梱し（変更は `std::mutex` を外した 2 か所だけ）、`core/oxo_core.cpp` で AudioWorklet につなぎます。Wasm は libc++ を含めて zig でビルドします
-- NexusUI 2.1.6（MIT License）: ver 0.6.3 からコードは同梱していません。`js/knob.js` が NexusUI の Dial の描画を参考にしているため、許諾文だけ THIRD_PARTY_NOTICES.md に残しています
+- NexusUI 2.1.6（MIT License）: ver 0.6.4 からコードは同梱していません。`js/knob.js` が NexusUI の Dial の描画を参考にしているため、許諾文だけ THIRD_PARTY_NOTICES.md に残しています
 - [destyle.css](https://github.com/nicolas-cusan/destyle.css) 2.0.2（MIT License）
 
 各ライブラリの著作権表示とライセンス全文は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあります。

@@ -9,9 +9,9 @@
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
 The panel is built with plain HTML / SVG / CSS and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
 
-> **ver 0.6.3 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
+> **ver 0.6.4 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
 
-Current version: **ver 0.6.3** (see [history.en.md](history.en.md) for what changed)
+Current version: **ver 0.6.4** (see [history.en.md](history.en.md) for what changed)
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -125,6 +125,10 @@ Notes are played through `engine.rawOn` / `rawOff`, so MML notes are not broken 
 - Double-click returns to the default value
 - Click the patch display (LCD) at the bottom to choose a patch from the selected folder directly (if no folder is selected, it opens the folder picker). ↑↓ to move, Enter to confirm, Esc to close
 - LCD-style buttons go to the next item on click, the previous one on right-click, and also with the wheel. For the Effect / Delay / Chorus type, a click opens a selection list so you can pick directly (right-click and wheel still move one step at a time)
+
+### Folding Patch Parameters
+
+The **－ button** at the right of the Patch Parameters header folds the list on the right into a slim vertical strip, and the **＋ button** on the strip opens it again. The strip also shows how many parameters differ from their defaults. The main panel on the left does not move. The folded state is not saved, so the page always starts with the list open.
 
 ### Drag editing of values (Patch Parameters)
 
@@ -268,7 +272,7 @@ ELITA-1 is modelled on the soft synth **Synth1** by Daichi (Ichiro Toda), with r
 ## Libraries used
 
 - **Sound engine: [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT License, © 2026 Francois Chabloz).** Its `EngineCore/` is bundled in `core/oxo/` (the only change: two `std::mutex` uses removed) and connected to the AudioWorklet by `core/oxo_core.cpp`. The Wasm is built with zig, which includes libc++
-- NexusUI 2.1.6 (MIT License): its code is no longer bundled since ver 0.6.3. `js/knob.js` was written after the NexusUI Dial's drawing, so only the permission notice is kept in THIRD_PARTY_NOTICES.md
+- NexusUI 2.1.6 (MIT License): its code is no longer bundled since ver 0.6.4. `js/knob.js` was written after the NexusUI Dial's drawing, so only the permission notice is kept in THIRD_PARTY_NOTICES.md
 - [destyle.css](https://github.com/nicolas-cusan/destyle.css) 2.0.2 (MIT License)
 
 The copyright notices and full license texts of these are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

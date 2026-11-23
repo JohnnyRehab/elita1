@@ -1,5 +1,5 @@
 /* Parameter list (right of the panel). Colours follow the panel: frame #C8C888, title band #b3b378, dark outline #3b3b3b, LCD green. */
-#stage{ display:flex; gap:8px; align-items:flex-start; width:max-content; }
+#stage{ display:flex; gap:8px; align-items:flex-start; width:1348px; }   /* fixed (960 + 8 + 380) so the panel does not move when the list is folded */
 #main{ width:960px; flex:none; }
 #plist{ width:380px; flex:none; display:flex; flex-direction:column; background:var(--bg); border:1px solid var(--dk); height:var(--mainh, 613px); font:11px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:var(--ink); }
 #plist .ph{ padding:4px 8px; background:var(--hd); border-bottom:1px solid var(--dk); font:700 13px "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; display:flex; justify-content:space-between; align-items:center; }
@@ -110,3 +110,16 @@ body{ box-sizing:border-box; min-height:100vh; min-width:max-content; padding:10
 body.dragging-h, body.dragging-h *{ cursor:ew-resize !important; user-select:none; }
 body.dragging-v, body.dragging-v *{ cursor:ns-resize !important; user-select:none; }
 #plist .dgf{ opacity:.75; }
+
+/* fold the list: ＋ / － button in the header, slim strip when folded */
+#plist .phr{ display:flex; gap:8px; align-items:center; }
+#plist .pm{ width:20px; height:20px; flex:none; border:0; border-radius:2px; background:var(--dk); color:var(--on-dk); font:700 16px/1 ui-monospace,Menlo,monospace; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; box-shadow:inset 0 -2px 0 var(--dk-sh); }
+#plist .pm:hover{ background:var(--tag); }
+#plist .pm:focus-visible{ outline:2px solid var(--on); outline-offset:1px; }
+#plist .strip{ display:none; }
+#plist.col{ width:30px; }
+#plist.col > :not(.strip){ display:none; }
+#plist.col .strip{ display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:4px; height:100%; background:var(--hd); }
+#plist .vt{ writing-mode:vertical-rl; font:700 12px "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; letter-spacing:.08em; }
+#plist .chip{ background:var(--tag); color:var(--on-dk); padding:0 5px; border-radius:7px; font:700 10px ui-monospace,Menlo,monospace; }
+#plist .chip[hidden]{ display:none; }

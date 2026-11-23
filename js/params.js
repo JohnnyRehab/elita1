@@ -1,5 +1,5 @@
 /* Text list of every patch parameter, next to the panel. Follows the panel live (ELITA.params / ELITA.onChange); each value is also a text box:
-   type a number and press Enter (or leave the box) to change the parameter; ↑/↓ = ±1 (Shift ±8); Esc = cancel.
+   type a number and press Enter (or leave the box) to change the parameter; ↑/↓ = ±1 (Shift ±8); Esc = cancel. The － button in the header folds the list into a slim strip (＋ opens it again; not saved).
    Drag on a value box to change it (direction chosen in Settings: left-right / up-down / off; Shift = coarse). */
 (function () {
   const E = window.ELITA, $ = id => document.getElementById(id), box = $('plist');
@@ -27,12 +27,13 @@
     ['Voice', [['', [[38, 'mode', T(['poly', 'mono', 'legato'])], [94, 'poly'], [73, 'unison', T(onoff)], [93, 'unison num', v => (E.engine && v > E.engine.unisonMax && E.params[73]) ? 'clamped → ' + E.engine.unisonMax : null], [75, 'unison det'], [92, 'unison phase'], [84, 'unison sprd'], [85, 'unison pitch'], [39, 'porta'], [74, 'porta auto', T(onoff)]]]]],
     ['Other', [['', [[40, 'pb range'], [50, 'midi sens 1'], [51, 'midi sens 2'], [86, 'midi 86'], [87, 'midi 87'], [88, 'midi 88'], [89, 'midi 89'], ['vol', 'master vol']]]]]
   ];
-  box.innerHTML = '<div class="ph"><span>Patch Parameters</span><small id="pcount"></small></div>' +
+  box.innerHTML = '<div class="ph"><span>Patch Parameters</span><span class="phr"><small id="pcount"></small><button type="button" class="pm" id="pcol" aria-expanded="true" aria-label="collapse Patch Parameters" title="collapse">\uFF0D</button></span></div>' +
     '<div class="pn"><b id="pn1">Init patch</b><span id="pn2">&nbsp;</span></div>' +
     '<div class="tools"><label><input type="checkbox" id="onlych"> changed only</label><button type="button" id="pexp" title="save the current panel as a Synth1 .sy1 patch">export .sy1</button></div>' +
     '<div class="scroll" id="pscroll"></div>' +
     '<div class="foot"><span><i class="sw1" style="background:var(--led)"></i>changed from default</span><span style="opacity:.6">– not used = engine ignores it</span></div>' +
-    '<div class="foot dgf"><span id="dghint"></span></div>';
+    '<div class="foot dgf"><span id="dghint"></span></div>' +
+    '<div class="strip"><button type="button" class="pm" id="pexpd" aria-expanded="false" aria-label="expand Patch Parameters" title="expand">\uFF0B</button><span class="vt">Patch Parameters</span><span class="chip" id="pchip" title="changed from default"></span></div>';
   // allowed range per parameter (default 0..127). Typed values are clamped to it.
   const RNG = {9: [-24, 24], 93: [1, 8], 94: [1, 32], 0: [0, 3], 1: [0, 4], 14: [0, 4], 31: [1, 4], 32: [0, 3], 38: [0, 2], 41: [0, 7], 46: [0, 7], 42: [0, 5], 47: [0, 5], 64: [1, 4], 71: [0, 2], 78: [0, 9], 82: [0, 2], 96: [0, 3], 97: [0, 1]};
   [4, 6, 7, 10, 24, 57, 58, 59, 65, 66, 67, 68, 69, 70, 73, 74, 77].forEach(n => RNG[n] = [0, 1]);
@@ -115,6 +116,7 @@
     });
     document.querySelectorAll('#plist section').forEach(s => s.classList.toggle('has', !!s.querySelector('.r.ch')));
     document.querySelectorAll('#plist h4').forEach(h => { let n = h.nextElementSibling, any = false; while (n && n.classList.contains('r')) { any = any || n.classList.contains('ch'); n = n.nextElementSibling; } h.classList.toggle('has', any); });
+    $('pchip').textContent = nch; $('pchip').hidden = !nch;
     $('pcount').textContent = rows.filter(o => P[o.no] !== undefined).length + ' params / ' + nch + ' changed';
     $('pn1').textContent = $('pname').textContent;
     $('pn2').textContent = ($('pidx').textContent ? $('pidx').textContent + '  ' : '') + ($('pinfo').textContent.startsWith('ver') || /\.sy1/.test($('pinfo').textContent) ? $('pinfo').textContent : '');
@@ -123,6 +125,9 @@
   const prev = E.onChange; E.onChange = (n, v) => { if (prev) prev(n, v); later(); };
   new MutationObserver(later).observe($('pname'), {childList: true, characterData: true, subtree: true});
   new MutationObserver(later).observe($('pidx'), {childList: true, characterData: true, subtree: true});
+  // collapse / expand the whole list into a slim strip (not saved: it always starts open)
+  const fold = on => { box.classList.toggle('col', on); $('pcol').setAttribute('aria-expanded', String(!on)); $('pexpd').setAttribute('aria-expanded', String(!on)); (on ? $('pexpd') : $('pcol')).focus(); };
+  $('pcol').onclick = () => fold(true); $('pexpd').onclick = () => fold(false);
   $('onlych').onchange = e => box.classList.toggle('onlych', e.target.checked);
   $('pexp').onclick = () => {
     const cur = $('pname').textContent.replace(/[^\x20-\x7e]/g, '_').trim() || 'patch';

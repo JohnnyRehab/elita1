@@ -1,4 +1,4 @@
-// Real-page test of v0.6.3 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
+// Real-page test of v0.6.4 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
 // usage: node core/tests/test_oxo_page.mjs
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -84,6 +84,20 @@ ok(lv3 && lv3.l > 0.01, 'a built-in patch sounds in the page (peak L ' + (lv3 &&
   ok(await pg.evaluate(() => window.ELITA.dials.length) === nk && await pg.evaluate(() => window.ELITA.dials.every(d => d.element.parentElement.dataset.no !== undefined)), 'every knob is registered (' + nk + ')');
   await pg.evaluate(() => window.ELITA.setValue(12, 99)); ok(await pg.evaluate(() => window.ELITA.dials.find(d => d.element.parentElement.dataset.no === '12').value) === 99, 'setValue moves the knob');
 }
-ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.3', 'version label ver 0.6.3');
+// fold the Patch Parameters list into a strip (＋/－), not saved
+{
+  const w = async () => (await (await pg.$('#plist')).boundingBox()).width, mx = async () => (await (await pg.$('#main')).boundingBox()).x;
+  const x0 = await mx(); ok(await w() > 300 && await pg.isVisible('#pcol') && !(await pg.isVisible('#pexpd')), 'list starts open with a － button');
+  await pg.click('#pcol'); await pg.waitForTimeout(100);
+  ok(await w() < 40 && await pg.isVisible('#pexpd') && !(await pg.isVisible('#pscroll')), '－ folds it into a slim strip (' + Math.round(await w()) + 'px)');
+  ok(Math.abs(await mx() - x0) < 1, 'the main panel does not move when folded');
+  ok(await pg.evaluate(() => document.activeElement.id) === 'pexpd' && await pg.getAttribute('#pexpd', 'aria-expanded') === 'false', 'focus moves to the ＋ button');
+  await pg.evaluate(() => window.ELITA.setValue(5, 100)); await pg.waitForTimeout(150);
+  ok(+(await pg.textContent('#pchip')) > 0, 'strip shows the changed count (' + await pg.textContent('#pchip') + ')');
+  await pg.click('#pexpd'); await pg.waitForTimeout(100);
+  ok(await w() > 300 && await pg.isVisible('#pscroll') && await pg.evaluate(() => document.activeElement.id) === 'pcol', '＋ opens it again');
+  await pg.click('#pcol'); ok(await pg.evaluate(() => Object.keys(localStorage).every(k => !/fold|col|collapse/i.test(k))), 'the folded state is not saved'); await pg.click('#pexpd');
+}
+ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.4', 'version label ver 0.6.4');
 ok(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close(); console.log(fail ? fail + ' FAILED' : 'all passed'); process.exit(fail ? 1 : 0);

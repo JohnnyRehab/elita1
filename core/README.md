@@ -1,6 +1,6 @@
 # ELITA-1 サウンドコア（C++ / Wasm） / Sound core
 
-ver 0.6.3 の音は、Oxo Synth2（MIT）のエンジンを WebAssembly にして 1 つの AudioWorklet で動かしています。
+ver 0.6.4 の音は、Oxo Synth2（MIT）のエンジンを WebAssembly にして 1 つの AudioWorklet で動かしています。
 The sound is the Oxo Synth2 engine (MIT) compiled to WebAssembly and run in one AudioWorklet.
 
 | ファイル / File | 内容 / What |
