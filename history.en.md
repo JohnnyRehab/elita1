@@ -6,6 +6,14 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.3 — 2026.11.23
+
+**The knobs can now be switched to a built-in one that does not use NexusUI (for comparison).**
+
+- **Built-in knob:** the new `js/knob.js` draws the knob in SVG. It has the same shape as the NexusUI Dial (disc, pie filling from the top, needle, screw) and the same vertical drag, wheel and double-click operation. Drawn side by side with the same values, not a single pixel differed on screen. In vertical drag, NexusUI reacts about one pixel later at the start, so a 9-pixel drag ends about 4 units lower.
+- **"Knob style" in Settings:** choose "Built-in" (default) or "NexusUI". The choice is saved, and values are kept when switching. NexusUI.js is loaded only when chosen (it is not loaded by default).
+- **NexusUI.js has not been removed.** The plan is to compare and then decide whether to keep it.
+
 ## ver 0.6.2 — 2026.11.23
 
 **The value boxes in Patch Parameters can now be changed by dragging the mouse.**

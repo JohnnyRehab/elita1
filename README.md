@@ -9,9 +9,9 @@
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザー。
 画面は NexusUI.js、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
 
-> **ver 0.6.2（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
+> **ver 0.6.3（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
 
-現在のバージョン: **ver 0.6.2**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
+現在のバージョン: **ver 0.6.3**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -193,6 +193,7 @@ elita1/
     ├── loader.js       ブラウザーが Wasm コアを動かせるか確かめ、スクリプトを順に読み込む（動かせないときはコンソールにメッセージ）
     ├── core/           C++ / Wasm コアのブラウザー側（core-engine.js、core-worklet.js、ビルド済み oxo_core.wasm）
     ├── NexusUI.js      NexusUI（同梱）
+    ├── knob.js         内蔵の SVG つまみ（NexusUI の Dial の代わり。Settings で切り替え）
     ├── ui.js           画面。つまみを Synth1 のパラメータ番号で登録
     ├── bpm.js          BPM 欄（`ELITA.setBpm` / `ELITA.bpm`）
     ├── keymap.js       PC キーの割り当てデータ（ELITA.keymap）
@@ -224,7 +225,7 @@ ELITA.loadSy1(text)   // .sy1 のテキストを読み込む
 
 音源は **C++ / Wasm コア**（`js/core/core-engine.js`）だけです。`ELITA.onChange` を受けて、1 つの AudioWorklet の中のコアにパラメーターとノートを送ります。ボイスの割り当て、ポルタメント、unison、アルペジエーター、MIDI の処理、エフェクトは、すべてコアの中で行います。画面と音源が分かれているので、音源だけ差し替えられます。`js/loader.js` が起動時にブラウザーを確かめ、使えないときは `console.error('[ELITA] No sound: …')` を出します。
 
-**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
+**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Knob style」（つまみの実装: 内蔵 / NexusUI。見た目と操作感の比較用）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
 
 信号経路:
 

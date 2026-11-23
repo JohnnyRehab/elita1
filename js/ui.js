@@ -1,4 +1,4 @@
-/* ELITA-1 panel (NexusUI.js dials + HTML buttons). Every control is registered under its Synth1 parameter number (raw values).
+/* ELITA-1 panel (SVG knobs: built-in js/knob.js or, optionally, the NexusUI Dial; plus HTML buttons). Every control is registered under its Synth1 parameter number (raw values).
    Host hooks:  ELITA.onChange = (no, value) => {}   called when the user moves a control
                 ELITA.set(no, value)                 move a control without firing onChange
                 ELITA.loadSy1(text)                  load a .sy1 patch into the panel
@@ -6,7 +6,7 @@
 (function () {
   const P = {}, DEF = {}, ctl = {}, NAME = {};
   let silent = false, sect = '';
-  const E = window.ELITA = {params: P, names: NAME, defaults: DEF, onChange: null, set, loadSy1, dials: [], choose: (no, v) => choose(no, v), setValue: (no, v) => choose(no, v)};
+  const E = window.ELITA = {params: P, names: NAME, defaults: DEF, onChange: null, set, loadSy1, dials: [], jsBase: (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, ''), choose: (no, v) => choose(no, v), setValue: (no, v) => choose(no, v)};
   const cssv = (n, fb) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
   E.recolor = () => E.dials.forEach(d => { d.colorize('accent', cssv('--knob-acc', '#ff4a36')); d.colorize('fill', cssv('--knob', '#2b2b2b')); });   // called by js/theme.js
   const $ = id => document.getElementById(id);
@@ -28,15 +28,31 @@
   const choose = (no, v) => { if (!ctl[no]) return; set(no, v); emit(no, P[no]); };
 
   /* ---- widgets ---- */
+  // two knob implementations: the built-in SVG knob (js/knob.js) and the NexusUI Dial (js/NexusUI.js, loaded on demand). Settings > Knob style chooses; the choice is saved.
+  E.knobStyle = (() => { try { return localStorage.getItem('elita.knobStyle') === 'nexus' ? 'nexus' : 'own'; } catch (e) { return 'own'; } })();
+  const knobs = [];
+  function build(K) {
+    K.w.textContent = ''; if (K.d) { E.dials = E.dials.filter(x => x !== K.d); try { K.d.destroy(); } catch (e) {} }
+    const v = P[K.no] !== undefined ? P[K.no] : K.def, s = K.size;
+    const d = (E.knobStyle === 'nexus' && window.Nexus) ? new Nexus.Dial(K.w, {size: [s, s], interaction: 'vertical', mode: 'relative', min: 0, max: 127, step: 1, value: v})
+      : ELITA_KNOB.create(K.w, {size: s, min: 0, max: 127, value: v});
+    d.colorize('accent', cssv('--knob-acc', '#ff4a36')); d.colorize('fill', cssv('--knob', '#2b2b2b')); E.dials.push(d);
+    d.on('change', x => emit(K.no, Math.round(x)));
+    K.d = d;
+  }
+  E.setKnobStyle = style => {
+    if (style !== 'own' && style !== 'nexus') return Promise.resolve(false);
+    const apply = () => { E.knobStyle = style; try { localStorage.setItem('elita.knobStyle', style); } catch (e) {} silent = true; try { knobs.forEach(build); } finally { silent = false; } return true; };
+    if (style === 'nexus' && !window.Nexus) return new Promise(res => { const s = document.createElement('script'); s.src = E.jsBase + 'NexusUI.js'; s.onload = () => res(apply()); s.onerror = () => { console.error('[ELITA] could not load NexusUI.js'); res(false); }; document.head.appendChild(s); });
+    return Promise.resolve(apply());
+  };
   function knob(p, no, label, def = 0, size = 30) {
     const w = cell(p, label); w.dataset.no = no;      // data-no: lets js/midi.js find the knob for CC learn
-    const d = new Nexus.Dial(w, {size: [size, size], interaction: 'vertical', mode: 'relative', min: 0, max: 127, step: 1, value: def});
-    d.colorize('accent', cssv('--knob-acc', '#ff4a36')); d.colorize('fill', cssv('--knob', '#2b2b2b')); E.dials.push(d);
-    const put = v => { v = Math.max(0, Math.min(127, Math.round(v))); silent = true; d.value = v; silent = false; emit(no, v); };
-    d.on('change', v => emit(no, Math.round(v)));
+    const K = {no, w, size, def, d: null}; knobs.push(K); silent = true; build(K); silent = false;
+    const put = v => { v = Math.max(0, Math.min(127, Math.round(v))); silent = true; K.d.value = v; silent = false; emit(no, v); };
     w.addEventListener('dblclick', () => put(DEF[no]));
     w.addEventListener('wheel', e => { e.preventDefault(); put(P[no] + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 8 : 1)); }, {passive: false});
-    reg(no, def, v => { d.value = v; }, label, [0, 127]);
+    reg(no, def, v => { K.d.value = v; }, label, [0, 127]);
   }
   // lamp + dark button; led: 'r' red, 'g' green, 'n' = number button that turns yellow
   function sw(p, no, label, def = 0, led = 'r', text) {

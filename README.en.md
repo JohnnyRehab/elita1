@@ -9,9 +9,9 @@
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
 The panel is built with NexusUI.js and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
 
-> **ver 0.6.2 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
+> **ver 0.6.3 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
 
-Current version: **ver 0.6.2** (see [history.en.md](history.en.md) for what changed)
+Current version: **ver 0.6.3** (see [history.en.md](history.en.md) for what changed)
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -193,6 +193,7 @@ elita1/
     ├── loader.js       checks that the browser can run the Wasm core and loads the scripts in order (console message if it cannot)
     ├── core/           the browser side of the C++ / Wasm core (core-engine.js, core-worklet.js, the built oxo_core.wasm)
     ├── NexusUI.js      NexusUI (bundled)
+    ├── knob.js         built-in SVG knob (replaces the NexusUI Dial; switchable in Settings)
     ├── ui.js           the panel; registers every knob by its Synth1 parameter number
     ├── bpm.js          the BPM box (`ELITA.setBpm` / `ELITA.bpm`)
     ├── keymap.js       PC key assignment data (ELITA.keymap)
@@ -224,7 +225,7 @@ ELITA.loadSy1(text)   // load .sy1 text
 
 The only sound engine is the **C++ / Wasm core** (`js/core/core-engine.js`). It receives `ELITA.onChange` and sends the parameters and notes to the core inside one AudioWorklet. Voice allocation, portamento, unison, the arpeggiator, MIDI handling and the effects all run inside the core. The panel and the sound engine are separate, so the engine can be replaced on its own. `js/loader.js` checks the browser at start-up and, if it cannot run the core, prints `console.error('[ELITA] No sound: …')`.
 
-**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
+**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Value drag" (direction of drag editing: left/right, up/down or off), "Knob style" (built-in or NexusUI knob, for comparison), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
 
 Signal path:
 
