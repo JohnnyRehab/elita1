@@ -144,7 +144,7 @@ Besides typing, **you can change a value by dragging the mouse over its box** in
 Press "MIDI ●" to the right of the patch display to open the settings panel (Chrome / Edge only; Safari does not support Web MIDI). The first time, the browser asks for permission to use MIDI.
 
 - **device**: choose the MIDI input device. To play from a sequencer in another tab (a web app), create a virtual MIDI port (the "IAC Driver" on macOS, loopMIDI or similar on Windows) and set the same port as the sequencer's output and ELITA-1's input.
-- **channel**: OMNI or 1–16. **pitch-bend range**: ±1 to ±24 semitones. **velocity → amp**: apply velocity to the volume.
+- **channel**: OMNI or 1–16. **pitch-bend range**: ±1 to ±24 semitones (this sets the patch's `#40`; loading a patch restores that patch's value, and export includes it). **velocity → amp**: apply velocity to the volume.
 - Received: notes, velocity, pitch bend, CCs (below), CC120 / CC123 (all notes off), MIDI clock.
 - **CC MAP**: the defaults are CC1 → LFO1 amt, CC74 → filter frq, CC71 → filter res, CC64 → sustain. Right-click a knob → "LEARN CC…", then move a CC on your MIDI device to assign it (Esc cancels). reset / export / import are available. Settings and assignments are saved in this browser.
 - **clock → BPM sync**: calculates the BPM from the MIDI clock (24 ppqn) and shows it in the BPM field (rounded to an integer).

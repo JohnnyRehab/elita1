@@ -6,7 +6,7 @@
 (function () {
   const P = {}, DEF = {}, ctl = {}, NAME = {};
   let silent = false, sect = '';
-  const E = window.ELITA = {params: P, names: NAME, defaults: DEF, onChange: null, set, loadSy1, dials: [], choose: (no, v) => choose(no, v), setValue: (no, v) => choose(no, v)};
+  const E = window.ELITA = {params: P, names: NAME, defaults: DEF, onChange: null, set, loadSy1, dials: [], choose: (no, v) => choose(no, v), setValue: (no, v) => choose(no, v), range: no => RNG[no] || [0, 127]};
   const cssv = (n, fb) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
   E.recolor = () => E.dials.forEach(d => { d.colorize('accent', cssv('--knob-acc', '#ff4a36')); d.colorize('fill', cssv('--knob', '#2b2b2b')); });   // called by js/theme.js
   const $ = id => document.getElementById(id);
@@ -20,9 +20,13 @@
 
   // Single source of truth: ELITA.params (P). Every write goes through set() (normalises the value, moves the control silently) and emit() (updates P, tells the engine);
   // choose() / ELITA.setValue() = set + emit, the one call for MIDI, the text boxes and anything new. Controls never hold a value of their own.
-  const RNG = {};   // allowed range per number (knobs 0..127, switches 0..1, number boxes min..max); lamps and LCD lists keep raw values (an unknown value shows as '?n')
-  function reg(no, def, fn, label, rng) { if (rng) RNG[no] = rng; ctl[no] = fn; P[no] = DEF[no] = def; NAME[no] = sect + ' ' + label; silent = true; fn(def); silent = false; }
+  // CORE = the native range of every Synth1 parameter, as the sound core plays it (core/oxo/Params.hpp; core/tests/test_ranges.mjs keeps this line in step with it).
+  // RNG = what a control accepts: its own range, cut down to CORE, so the panel, the text boxes, MIDI CC and export never hold a value the core would clamp.
+  const CORE = {0:[0,3],1:[1,4],2:[0,127],3:[0,127],4:[0,1],5:[0,127],6:[0,1],7:[0,1],8:[0,127],9:[-24,24],10:[0,1],11:[0,127],12:[0,127],13:[0,127],14:[0,4],15:[0,127],16:[0,127],17:[0,127],18:[0,127],19:[0,127],20:[0,127],21:[0,127],22:[0,127],23:[0,127],24:[0,1],25:[0,127],26:[0,127],27:[0,127],28:[0,127],29:[0,127],30:[0,127],31:[1,4],32:[0,3],33:[0,18],34:[0,127],35:[0,19],36:[0,127],37:[0,127],38:[0,2],39:[0,127],40:[0,24],41:[1,7],42:[0,5],43:[0,127],44:[0,127],45:[0,127],46:[1,7],47:[0,5],48:[0,127],49:[0,127],50:[0,127],51:[0,127],52:[0,127],53:[0,127],54:[0,127],55:[0,127],56:[0,127],57:[0,1],58:[0,1],59:[0,1],60:[0,127],61:[0,127],62:[0,127],63:[0,127],64:[1,4],65:[0,1],66:[0,1],67:[0,1],68:[0,1],69:[0,1],70:[0,1],71:[0,2],72:[0,127],73:[0,1],74:[0,1],75:[0,127],76:[0,127],77:[0,1],78:[0,9],79:[0,127],80:[0,127],81:[0,127],82:[0,2],83:[0,127],84:[0,127],85:[0,48],86:[-1,65535],87:[-1,65535],88:[-1,65535],89:[-1,65535],90:[0,127],91:[0,127],92:[0,127],93:[2,8],94:[1,32],95:[0,127],96:[0,3],97:[0,1],98:[0,127]};
+  const RNG = {};
+  function reg(no, def, fn, label, rng) { const c = CORE[no]; rng = rng ? (c ? [Math.max(rng[0], c[0]), Math.min(rng[1], c[1])] : rng) : c; if (rng) RNG[no] = rng; ctl[no] = fn; P[no] = DEF[no] = def; NAME[no] = sect + ' ' + label; silent = true; fn(def); silent = false; }
   function emit(no, v) { if (silent) return; P[no] = v; $('pinfo').textContent = NAME[no] + ' = ' + v; if (E.onChange) E.onChange(no, v); }
+  E.coreRange = CORE;
   function norm(no, v) { v = Math.round(+v); if (!isFinite(v)) return DEF[no]; const r = RNG[no]; return r ? Math.max(r[0], Math.min(r[1], v)) : v; }
   function set(no, v) { if (!ctl[no]) return; v = norm(no, v); silent = true; try { ctl[no](v); } finally { silent = false; } P[no] = v; }
   const choose = (no, v) => { if (!ctl[no]) return; set(no, v); emit(no, P[no]); };
@@ -32,18 +36,19 @@
   const knobs = [];
   function build(K) {
     K.w.textContent = ''; if (K.d) { E.dials = E.dials.filter(x => x !== K.d); K.d.destroy(); }
-    const d = ELITA_KNOB.create(K.w, {size: K.size, min: 0, max: 127, value: P[K.no] !== undefined ? P[K.no] : K.def});
+    const d = ELITA_KNOB.create(K.w, {size: K.size, min: 0, max: K.max, value: P[K.no] !== undefined ? P[K.no] : K.def});
     d.colorize('accent', cssv('--knob-acc', '#ff4a36')); d.colorize('fill', cssv('--knob', '#2b2b2b')); E.dials.push(d);
     d.on('change', x => emit(K.no, Math.round(x)));
     K.d = d;
   }
   function knob(p, no, label, def = 0, size = 30) {
+    const max = Math.min(127, CORE[no] ? CORE[no][1] : 127);   // a knob has exactly the core's steps (delay time 0..19, unison pitch 0..48)
     const w = cell(p, label); w.dataset.no = no;      // data-no: lets js/midi.js find the knob for CC learn
-    const K = {no, w, size, def, d: null}; knobs.push(K); silent = true; build(K); silent = false;
-    const put = v => { v = Math.max(0, Math.min(127, Math.round(v))); silent = true; K.d.value = v; silent = false; emit(no, v); };
+    const K = {no, w, size, def, max, d: null}; knobs.push(K); silent = true; build(K); silent = false;
+    const put = v => { v = Math.max(0, Math.min(max, Math.round(v))); silent = true; K.d.value = v; silent = false; emit(no, v); };
     w.addEventListener('dblclick', () => put(DEF[no]));
     w.addEventListener('wheel', e => { e.preventDefault(); put(P[no] + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 8 : 1)); }, {passive: false});
-    reg(no, def, v => { K.d.value = v; }, label, [0, 127]);
+    reg(no, def, v => { K.d.value = v; }, label, [0, max]);
   }
   // lamp + dark button; led: 'r' red, 'g' green, 'n' = number button that turns yellow
   function sw(p, no, label, def = 0, led = 'r', text) {
@@ -76,7 +81,8 @@
   function lcd(p, no, label, items, def = 0, pop) {
     items = items.map(i => typeof i === 'string' ? {t: i} : i);
     const b = btn(p, 'lcd'), show = v => { const it = items[v]; b.innerHTML = it ? (it.img ? `<img src="img/${it.img}.svg" alt="">` : it.t) : '?' + v; };
-    const go = d => choose(no, (P[no] + d + items.length) % items.length);
+    const skip = (pop && pop.skip) || [], ok = v => !skip.includes(v) && (!RNG[no] || (v >= RNG[no][0] && v <= RNG[no][1]));
+    const go = d => { let v = P[no]; for (let i = 0; i < items.length; i++) { v = (v + d + items.length) % items.length; if (ok(v)) return choose(no, v); } };
     if (pop) { b.classList.add('pop'); b.title = 'click: choose from the list (right-click / wheel: step)'; b.onclick = () => openMenu(b, no, items, pop.cols || 1, pop.skip || []); }
     else b.onclick = () => go(1);
     b.oncontextmenu = e => { e.preventDefault(); go(-1); };
@@ -172,7 +178,7 @@
   r = row(r, 'kn');
   knob(r, 35, 'time', 8, 28); knob(r, 83, 'sprd', 66, 28); knob(r, 36, 'fdbk', 40, 28); knob(r, 98, 'tone', 64, 28); knob(r, 37, 'd/w', 20, 28);
   o = sec('chrous-flanger', 'chorus'); r = row(o, 'split');
-  c = col(r, 'sw'); sw(c, 66, 'on', 0, 'r', 'ON'); lcd(c, 64, 'type', ['x0?', 'x1', 'x2', 'x3', 'x4'], 2, {cols: 1, skip: [0]});
+  c = col(r, 'sw'); sw(c, 66, 'on', 0, 'r', 'ON'); lcd(c, 64, 'type', ['x0?', 'x1', 'x2', 'x3', 'x4'], 2, {cols: 1, skip: [0, 3]});
   r = row(r, 'kn');
   knob(r, 52, 'time', 64, 28); knob(r, 53, 'deph', 64, 28); knob(r, 54, 'rate', 50, 28); knob(r, 55, 'fdbk', 64, 28); knob(r, 56, 'levl', 64, 28);
 
@@ -180,7 +186,7 @@
   o = sec('voice', 'voice'); r = row(o);
   lamps(r, 38, T(['poly', 'mono', 'legato']), 0, '', 'mode'); num(r, 94, 'poly', 1, 32, 16);
   sw(r, 73, 'unison', 0, 'g'); knob(r, 39, 'porta'); sw(r, 74, 'auto', 0, 'g');
-  num(r, 93, 'num', 1, 8, 4); knob(r, 75, 'det', 40); knob(r, 92, 'phase'); knob(r, 84, 'sprd', 64); knob(r, 85, 'pitch', 24);
+  num(r, 93, 'num', 2, 8, 4); knob(r, 75, 'det', 40); knob(r, 92, 'phase'); knob(r, 84, 'sprd', 64); knob(r, 85, 'pitch', 24);
 
   /* ---- Bottom: vol ---- */
   sect = 'vol'; knob($('vol'), 'vol', 'vol', 100, 40);

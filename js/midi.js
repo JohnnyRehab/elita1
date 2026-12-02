@@ -12,9 +12,12 @@
   const okTarget = v => v === 'hold' || v === 'vol' || (Number.isInteger(v) && Object.prototype.hasOwnProperty.call(E.names, v));   // a CC can drive 'hold', the master volume or a real panel number
   const cleanMap = m => { const o = {}; if (m && typeof m === 'object') Object.keys(m).forEach(k => { if (/^\d{1,3}$/.test(k) && +k < 128 && okTarget(m[k])) o[k] = m[k]; }); return o; };
   const BENDS = [1, 2, 3, 5, 7, 12, 24];
+  // the bend range is the patch's #40 (0..24 semitones, default 12; a patch load sets it): the panel setting edits that value, so it really changes the sound and is exported with the patch
+  const bendNow = () => (E.extra && E.extra[40] != null ? E.extra[40] : 12);
+  const setBend = v => { E.extra = E.extra || {}; E.extra[40] = v; if (E.onChange) E.onChange(40, v); };
   const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], nn = n => NOTES[n % 12] + (Math.floor(n / 12) - 1);
-  let cfg = {dev: '', ch: 0, bend: 2, clock: true, vel: true, map: Object.assign({}, DEFMAP)};   // ch 0 = OMNI, 1..16
-  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { if (typeof s.dev === 'string') cfg.dev = s.dev; if (Number.isInteger(s.ch) && s.ch >= 0 && s.ch <= 16) cfg.ch = s.ch; if (BENDS.includes(s.bend)) cfg.bend = s.bend; if (typeof s.clock === 'boolean') cfg.clock = s.clock; if (typeof s.vel === 'boolean') cfg.vel = s.vel;
+  let cfg = {dev: '', ch: 0, clock: true, vel: true, map: Object.assign({}, DEFMAP)};   // ch 0 = OMNI, 1..16
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { if (typeof s.dev === 'string') cfg.dev = s.dev; if (Number.isInteger(s.ch) && s.ch >= 0 && s.ch <= 16) cfg.ch = s.ch; if (typeof s.clock === 'boolean') cfg.clock = s.clock; if (typeof s.vel === 'boolean') cfg.vel = s.vel;
     if (s.map && typeof s.map === 'object') cfg.map = cleanMap(s.map); } } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
 
@@ -62,7 +65,7 @@
     const k = s & 0xF0;
     if (k === 0x90 && d[2] > 0) { noteOn(d[1], d[2]); last = 'note ' + nn(d[1]) + ' vel ' + d[2]; }
     else if (k === 0x80 || k === 0x90) { noteOff(d[1]); last = 'off ' + nn(d[1]); }
-    else if (k === 0xE0) { const v = ((d[2] << 7) | d[1]) - 8192; (EN.bendRaw ? EN.bendRaw(v + 8192) : EN.bend(v / 8192 * cfg.bend)); last = 'bend ' + (v / 8192 * cfg.bend).toFixed(2); }
+    else if (k === 0xE0) { const v = ((d[2] << 7) | d[1]) - 8192; (EN.bendRaw ? EN.bendRaw(v + 8192) : EN.bend(v / 8192 * bendNow())); last = 'bend ' + (v / 8192 * bendNow()).toFixed(2); }
     else if (k === 0xB0) { cc(d[1], d[2]); last = 'CC' + d[1] + ' = ' + d[2]; }
     pulse();
   }
@@ -149,7 +152,7 @@
     if (access && !list.length) h('div', 'dim', panel, 'no MIDI input found: connect a keyboard or create a virtual port (IAC Driver / loopMIDI)');
     const step = (p, label, get, fn) => { const v = line(p, label); b(v, '<', () => { fn(-1); save(); render(); }, 'sb2'); h('span', 'val', v, get()); b(v, '>', () => { fn(1); save(); render(); }, 'sb2'); };
     step(panel, 'channel', () => cfg.ch ? cfg.ch : 'OMNI', d => { cfg.ch = (cfg.ch + d + 17) % 17; });
-    step(panel, 'pitch-bend range', () => '±' + cfg.bend, d => { cfg.bend = BENDS[Math.max(0, Math.min(BENDS.length - 1, BENDS.indexOf(cfg.bend) + d))]; });
+    step(panel, 'pitch-bend range (patch #40)', () => '±' + bendNow(), d => { const c = bendNow(); const i = d > 0 ? BENDS.findIndex(x => x > c) : BENDS.map(x => x < c).lastIndexOf(true); if (i >= 0) setBend(BENDS[i]); });
     const tg = (label, key, extra) => { const v = line(panel, label); b(v, (cfg[key] ? '[x] ' : '[ ] ') + (extra ? extra() : ''), () => { cfg[key] = !cfg[key]; save(); render(); }, 'lcdopt tgl'); };
     tg('clock → BPM sync', 'clock', () => bpmShown ? bpmShown.toFixed(1) : '');
     tg('velocity → amp', 'vel');
@@ -171,5 +174,5 @@
     navigator.permissions.query({name: 'midi'}).then(p => { if (p.state === 'granted') init().then(attach); }).catch(() => {});
   }
   status();
-  E.midi = {state: () => ({device: input && input.name, channel: cfg.ch, bend: cfg.bend, clock: cfg.clock, vel: cfg.vel, map: Object.assign({}, cfg.map), hold, bpm: bpmShown}), send: d => handle(d, performance.now()), config: cfg, open: openPanel};
+  E.midi = {state: () => ({device: input && input.name, channel: cfg.ch, bend: bendNow(), clock: cfg.clock, vel: cfg.vel, map: Object.assign({}, cfg.map), hold, bpm: bpmShown}), send: d => handle(d, performance.now()), config: cfg, open: openPanel};
 })();

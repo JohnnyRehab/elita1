@@ -144,7 +144,7 @@ Patch Parameters の見出しの右にある **－ ボタン**を押すと、右
 パッチ表示の右にある「MIDI ●」を押すと設定パネルが開きます（Chrome / Edge のみ。Safari は Web MIDI 非対応）。初回は MIDI 利用の許可が求められます。
 
 - **device**: MIDI 入力デバイスを選びます。別タブのシーケンサー（Web アプリ）から鳴らすには、仮想 MIDI ポート（macOS は「IAC ドライバ」、Windows は loopMIDI など）を作り、シーケンサーの出力と ELITA-1 の入力に同じポートを指定します。
-- **channel**: OMNI または 1〜16。**pitch-bend range**: ±1〜±24 半音。**velocity → amp**: ベロシティを音量に反映。
+- **channel**: OMNI または 1〜16。**pitch-bend range**: ±1〜±24 半音（パッチの `#40` を書き換えます。パッチを読み込むと、そのパッチの値に戻ります。書き出しにも反映されます）。**velocity → amp**: ベロシティを音量に反映。
 - 受信するもの: ノート、ベロシティ、ピッチベンド、CC（下記）、CC120 / CC123（全ノートオフ）、MIDI クロック。
 - **CC MAP**: 初期値は CC1 → LFO1 amt、CC74 → filter frq、CC71 → filter res、CC64 → サステイン。つまみを右クリック →「LEARN CC…」を選び、MIDI 機器の CC を動かすと割り当てられます（Esc で中止）。reset / export / import ができます。設定と割り当てはこのブラウザに保存されます。
 - **clock → BPM sync**: MIDI クロック（24 ppqn）から BPM を算出して BPM 欄に反映します（整数に丸めます）。

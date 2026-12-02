@@ -13,7 +13,7 @@
   const stubs = m => { const o = {}; WebAssembly.Module.imports(m).forEach(i => { (o[i.module] = o[i.module] || {})[i.name] = () => 0; }); return o; };
 
   class CoreEngine {
-    constructor() { this.ctx = null; this.node = null; this.out = null; this.analyser = null; this.buf = null; this.queue = []; this.ready = false; this.started = null; this.timed = null; this.status = null; this.module = null; }
+    constructor() { this.ctx = null; this.node = null; this.out = null; this.analyser = null; this.buf = null; this.queue = []; this.ready = false; this.started = null; this.timed = null; this.status = null; this.module = null; this.synced = false; }
     // Before attach() only note events are kept: parameters are sent in full (stateEvents) when the node is created, and an older queued value must not overwrite them.
     send(ev) { if (this.ready) this.node.port.postMessage({a: [ev]}); else if (ev.k === 'on' || ev.k === 'off' || ev.k === 'sus' || ev.k === 'panic') this.queue.push(ev); }
     // everything the core needs to sound like the panel, as events
@@ -97,7 +97,8 @@
     rawOn: noteOn, rawOff: noteOff, lfoHz: () => [0, 0],
     start: () => {
       if (BOOT.unsupported) return Promise.resolve();                    // already reported by js/loader.js; the panel keeps working without sound
-      return eng.start().then(() => { refresh(); eng.sendAll(); }).catch(err => {      // the core could not start (module / Wasm / AudioWorklet failure)
+      // the full state goes out once, right after the first start (edits made while the node was booting were dropped by send()); every later call of start() is just "audio is on"
+      return eng.start().then(() => { if (!eng.synced) { eng.synced = true; refresh(); eng.sendAll(); } }).catch(err => {      // the core could not start (module / Wasm / AudioWorklet failure)
         const why = String(err && err.message || err);
         E.engineStatus = {ok: false, reason: 'the core failed to start (' + why + ')'};
         console.error('[ELITA] No sound: the Wasm sound engine failed to start (' + why + '). The panel works, but no audio will be produced. Reloading the page may help; otherwise please use a current Chrome, Edge, Firefox or Safari.', err);

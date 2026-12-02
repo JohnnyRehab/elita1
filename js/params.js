@@ -34,10 +34,8 @@
     '<div class="foot"><span><i class="sw1" style="background:var(--led)"></i>changed from default</span><span style="opacity:.6">– not used = engine ignores it</span></div>' +
     '<div class="foot dgf"><span id="dghint"></span></div>' +
     '<div class="strip"><button type="button" class="pm" id="pexpd" aria-expanded="false" aria-label="expand Patch Parameters" title="expand">\uFF0B</button><span class="vt">Patch Parameters</span><span class="chip" id="pchip" title="changed from default"></span></div>';
-  // allowed range per parameter (default 0..127). Typed values are clamped to it.
-  const RNG = {9: [-24, 24], 93: [1, 8], 94: [1, 32], 0: [0, 3], 1: [0, 4], 14: [0, 4], 31: [1, 4], 32: [0, 3], 38: [0, 2], 41: [0, 7], 46: [0, 7], 42: [0, 5], 47: [0, 5], 64: [1, 4], 71: [0, 2], 78: [0, 9], 82: [0, 2], 96: [0, 3], 97: [0, 1]};
-  [4, 6, 7, 10, 24, 57, 58, 59, 65, 66, 67, 68, 69, 70, 73, 74, 77].forEach(n => RNG[n] = [0, 1]);
-  const rng = no => RNG[no] || [0, 127];
+  // allowed range per parameter: ELITA.range(no) (js/ui.js: the control's range cut down to the core's, see ELITA.coreRange). Typed and dragged values are clamped to it.
+  const rng = no => E.range(no);
   // drag-to-edit: E.dragMode = 'h' (left-right, right = up) | 'v' (up-down, up = up) | 'off'. Saved in localStorage (optional).
   let dm = 'h'; try { const s = localStorage.getItem('elita.dragMode'); if (s === 'h' || s === 'v' || s === 'off') dm = s; } catch (e) {}
   E.dragMode = dm;
