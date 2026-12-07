@@ -9,9 +9,9 @@
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザー。
 画面は自前の HTML / SVG / CSS、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
 
-> **ver 0.6.4（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
+> **ver 0.6.5（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
 
-現在のバージョン: **ver 0.6.4**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
+現在のバージョン: **ver 0.6.5**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -128,7 +128,11 @@ ELITA.mml.parse(text)                     // 音は出さず {events, duration, 
 
 ### Patch Parameters の収納
 
-Patch Parameters の見出しの右にある **－ ボタン**を押すと、右側の一覧が細い縦の帯になります。帯の **＋ ボタン**で元に戻ります。帯には、初期値から変えたパラメーターの数も出ます。左のメインパネルの位置は変わりません。収納の状態は保存しないので、ページを開き直すと、いつも開いた状態から始まります。
+Patch Parameters の見出しの右にある **－ ボタン**を押すと、一覧が細い帯になります（置き場所が左右のときは縦の帯、下のときは横の帯）。帯の **＋ ボタン**で元に戻ります。帯には、初期値から変えたパラメーターの数も出ます。メインパネルの位置は変わりません。
+
+収納の状態そのものは保存しません。ページを開くと、いつも開いた状態から始まります。ただし、画面（またはウィンドウ）の幅が 1000px より狭いときは、Settings の「Narrow screens」が「Start folded」（初期値）なら、畳んだ状態から始まります。
+
+一覧の置き場所は、Settings の「Patch Parameters position」で **Left / Right / Below** から選べます（選んだ値は保存されます）。スマホやタブレットでは、Left にすると一覧がページの先頭側に来ます。Below にすると、メインパネルの下に同じ幅で並ぶので、横にスクロールする必要がなくなります。
 
 ### 値のドラッグ編集（Patch Parameters）
 
@@ -209,7 +213,7 @@ elita1/
     ├── log.js          セッションログの記録（txt 保存）
     ├── midi.js         MIDI 入力（Web MIDI、CC ラーン、クロック同期）
     ├── theme.js        配色テーマの切り替えと色の編集
-    ├── settings.js     Settings ウィンドウ（値のドラッグ方向、Key config、エンジンの案内。音の設定項目はありません）
+    ├── settings.js     Settings ウィンドウ（Patch Parameters の位置と、狭い画面での初期状態、値のドラッグ方向、Key config、エンジンの案内。音の設定項目はありません）
     └── keyconfig.js    キーコンフィグのウィンドウ
 ```
 
@@ -228,7 +232,7 @@ ELITA.loadSy1(text)   // .sy1 のテキストを読み込む
 
 音源は **C++ / Wasm コア**（`js/core/core-engine.js`）だけです。`ELITA.onChange` を受けて、1 つの AudioWorklet の中のコアにパラメーターとノートを送ります。ボイスの割り当て、ポルタメント、unison、アルペジエーター、MIDI の処理、エフェクトは、すべてコアの中で行います。画面と音源が分かれているので、音源だけ差し替えられます。`js/loader.js` が起動時にブラウザーを確かめ、使えないときは `console.error('[ELITA] No sound: …')` を出します。
 
-**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
+**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Patch Parameters position」（一覧の置き場所: Left / Right / Below。スマホやタブレットでは Left か Below が便利です。保存されます）、「Narrow screens」（幅 1000px 未満の画面で一覧を畳んだ状態から始めるか。保存されます）、「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
 
 信号経路:
 

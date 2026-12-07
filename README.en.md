@@ -9,9 +9,9 @@
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
 The panel is built with plain HTML / SVG / CSS and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
 
-> **ver 0.6.4 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
+> **ver 0.6.5 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
 
-Current version: **ver 0.6.4** (see [history.en.md](history.en.md) for what changed)
+Current version: **ver 0.6.5** (see [history.en.md](history.en.md) for what changed)
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -128,7 +128,11 @@ Notes are played through `engine.rawOn` / `rawOff`, so MML notes are not broken 
 
 ### Folding Patch Parameters
 
-The **－ button** at the right of the Patch Parameters header folds the list on the right into a slim vertical strip, and the **＋ button** on the strip opens it again. The strip also shows how many parameters differ from their defaults. The main panel on the left does not move. The folded state is not saved, so the page always starts with the list open.
+The **－ button** at the right of the Patch Parameters header folds the list into a slim strip (vertical when the list is on the left or right, horizontal when it is below), and the **＋ button** on the strip opens it again. The strip also shows how many parameters differ from their defaults. The main panel does not move.
+
+The folded state itself is not saved: the page starts with the list open. The exception is a screen (or window) narrower than 1000 px: when Settings > "Narrow screens" is "Start folded" (the default), the page starts folded.
+
+Where the list sits is chosen in Settings > "Patch Parameters position": **Left / Right / Below** (remembered). On a phone or tablet, Left puts the list at the start of the page; Below puts it under the main panel at the same width, so no sideways scrolling is needed.
 
 ### Drag editing of values (Patch Parameters)
 
@@ -209,7 +213,7 @@ elita1/
     ├── log.js          session log recording (saved as txt)
     ├── midi.js         MIDI input (Web MIDI, CC learn, clock sync)
     ├── theme.js        colour theme switching and colour editing
-    ├── settings.js     Settings window (value-drag direction, Key config and a note on the engine; no sound options)
+    ├── settings.js     Settings window (Patch Parameters position and narrow-screen start state, value-drag direction, Key config and a note on the engine; no sound options)
     └── keyconfig.js    Key config window
 ```
 
@@ -228,7 +232,7 @@ ELITA.loadSy1(text)   // load .sy1 text
 
 The only sound engine is the **C++ / Wasm core** (`js/core/core-engine.js`). It receives `ELITA.onChange` and sends the parameters and notes to the core inside one AudioWorklet. Voice allocation, portamento, unison, the arpeggiator, MIDI handling and the effects all run inside the core. The panel and the sound engine are separate, so the engine can be replaced on its own. `js/loader.js` checks the browser at start-up and, if it cannot run the core, prints `console.error('[ELITA] No sound: …')`.
 
-**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
+**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Patch Parameters position" (Left / Right / Below; Left or Below suits a phone or tablet; remembered), "Narrow screens" (start with the list folded on a screen narrower than 1000 px; remembered), "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
 
 Signal path:
 

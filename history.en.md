@@ -6,6 +6,18 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.5 — 2026.12.07
+
+**The Patch Parameters list can be placed where you want it, and several parameter-handling bugs are fixed.** The sound engine (Wasm) is unchanged.
+
+- **Position:** the new Settings item "Patch Parameters position" puts the list on the **Left / Right / Below** (default Right; remembered). On a phone or tablet, Left puts the list at the start of the page. Below puts it under the main panel at the same width (960px, 440px tall); folded, it becomes a slim horizontal bar.
+- **Start folded on narrow screens:** the new Settings item "Narrow screens" chooses whether, on a screen or window narrower than 1000px, the list starts folded into a slim strip (default Start folded; takes effect the next time the page is opened; remembered). Wider screens still start with the list open.
+- **Fixed: the whole parameter set was re-sent on every note.** Each note from the keyboard, MIDI or PC keys re-sent about 100 parameters to the engine (about 200 for one press and release). The full set now goes out only once, right after audio is first started. The voice allocation of chords played at the same moment also follows the engine's design again.
+- **Fixed: panel and core value ranges disagreed (19 parameters).** The range table now lives in one place (`CORE` in `js/ui.js`) and equals the core's (`core/oxo/Params.hpp`). The delay time knob is 0–19, the unison pitch knob 0–48, and unison num starts at 2. Typing 0 into osc2 wave or LFO dest gives 1, and export no longer writes out-of-range values (such as `1,0`). Chorus type cycles through x1, x2 and x4 only (x0 and x3, which the original panel does not show, are skipped; loading x3 works as before).
+- **Fixed: the MIDI panel's pitch-bend range had no effect on the sound.** The value was only used for a status text. It now edits the patch's `#40` (bend range): it changes the sound and is exported with the patch; loading a patch restores that patch's value.
+- **Tests:** added `core/tests/test_ranges.mjs` (the panel's range table equals the core's) and `core/tests/test_panel_sync.mjs` (real page: no re-send, no out-of-range values, chorus type cycling, MIDI bend range, the three positions and the narrow-screen start state).
+- **Not fixed this time:** there is no output limiter (loud patches clip); the old JS loader used before the Wasm parser is ready converts differently from the real parser; export writes `ver=113`, which has not been checked against the real Synth1.
+
 ## ver 0.6.4 — 2026.11.23
 
 **The Patch Parameters list can now be folded with a ＋ / － button.**

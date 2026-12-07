@@ -39,5 +39,23 @@ const r4 = await pg.evaluate(async () => { const E = window.ELITA; E.loadSy1(awa
   bs[1].click(); await new Promise(r => setTimeout(r, 50)); const up = E.extra[40]; const sent = window.__ev.filter(e => e.k === 'p' && e.i === 40).map(e => e.v); const exp = E.exportSy1('t').split('\r\n').find(l => l.startsWith('40,'));
   return {before, up, sent, exp, state: E.midi.state().bend}; });
 ok(r4.up > r4.before && r4.sent.includes(r4.up) && r4.exp === '40,' + r4.up && r4.state === r4.up, 'MIDI panel pitch-bend range: ' + r4.before + ' -> ' + r4.up + ', sent to the core ' + JSON.stringify(r4.sent) + ', exported "' + r4.exp + '"');
+// (5) Settings: Patch Parameters position
+const side = async () => pg.evaluate(() => { const l = document.getElementById('plist').getBoundingClientRect(), m = document.getElementById('elita1').getBoundingClientRect(); return {left: l.right <= m.left + 1, right: l.left >= m.right - 1}; });
+const s0 = await side(); ok(s0.right, 'default: Patch Parameters is on the right');
+await pg.click('#pset'); await pg.click('#setside button[data-ps="l"]'); const s1 = await side(); ok(s1.left, 'Settings > Left puts it on the left');
+await pg.reload(); await pg.waitForFunction(() => document.getElementById('pidx').textContent === '001/032', null, {timeout: 30000});
+const s2 = await side(); ok(s2.left, 'the choice survives a reload');
+await pg.click('#pset'); await pg.click('#setside button[data-ps="r"]'); const s3 = await side(); ok(s3.right, 'Settings > Right puts it back'); await pg.click('#setclose');
+// (6) Below, and the narrow-screen start state
+await pg.click('#pset'); await pg.click('#setside button[data-ps="b"]'); await pg.click('#setclose');
+const bl = await pg.evaluate(() => { const l = document.getElementById('plist').getBoundingClientRect(), m = document.getElementById('elita1').getBoundingClientRect(); return {under: l.top >= m.bottom - 1, sameW: Math.abs(l.width - m.width) < 2, leftAligned: Math.abs(l.left - m.left) < 2}; });
+ok(bl.under && bl.sameW && bl.leftAligned, 'Settings > Below puts the list under the main panel at the same width ' + JSON.stringify(bl));
+await pg.click('#pcol'); const bf = await pg.evaluate(() => { const r = document.getElementById('plist').getBoundingClientRect(); return {w: Math.round(r.width), h: Math.round(r.height)}; });
+ok(bf.w > 900 && bf.h < 40, 'folded below: a slim horizontal bar ' + JSON.stringify(bf)); await pg.click('#pexpd');
+await pg.click('#pset'); await pg.click('#setside button[data-ps="r"]'); await pg.click('#setclose');
+const wide = await pg.evaluate(() => document.getElementById('plist').classList.contains('col')); ok(!wide, 'wide screen (1280): the list starts open');
+const open2 = async (ctxOpts, pre) => { const c = await b.newContext(ctxOpts); const q = await c.newPage(); if (pre) await q.addInitScript(pre); await q.goto('http://127.0.0.1:' + srv.address().port + '/index.html'); await q.waitForFunction(() => document.getElementById('pidx').textContent === '001/032', null, {timeout: 30000}); const col = await q.evaluate(() => document.getElementById('plist').classList.contains('col')); await c.close(); return col; };
+ok(await open2({viewport: {width: 820, height: 1000}}) === true, 'narrow screen (820), default: the list starts folded');
+ok(await open2({viewport: {width: 820, height: 1000}}, () => localStorage.setItem('elita.foldNarrow', '0')) === false, 'narrow screen with "Start open": the list starts open');
 ok(!errs.length, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close(); console.log(fail ? fail + ' FAILED' : 'all passed'); process.exit(fail ? 1 : 0);

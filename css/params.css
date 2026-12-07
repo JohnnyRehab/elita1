@@ -51,6 +51,13 @@
 html{ min-height:100%; }
 body{ box-sizing:border-box; min-height:100vh; min-width:max-content; padding:10px; display:flex; }
 #stage{ margin:auto; }
+#stage.pleft #plist{ order:-1; }   /* Settings > Patch Parameters position = Left */
+/* position = Below: the list under the main panel, as wide as the panel; folded it becomes a slim horizontal bar */
+#stage.pbelow{ flex-direction:column; width:960px; }
+#stage.pbelow #plist{ width:960px; height:440px; }
+#stage.pbelow #plist.col{ width:960px; height:30px; }
+#stage.pbelow #plist.col .strip{ flex-direction:row; align-items:center; gap:10px; padding:0 6px; }
+#stage.pbelow #plist .vt{ writing-mode:horizontal-tb; letter-spacing:0; }
 
 /* Footer: credits to the original Synth1 (under the oscilloscope, same width as the panel) */
 #credits{ margin-top:6px; padding:5px 10px; border:1px solid var(--dk); background:var(--bg); color:var(--ink); font:11px/1.5 "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; }

@@ -99,6 +99,20 @@
     });
   });
   E.setDragMode(E.dragMode);
+  // where the list sits: E.plistSide = 'r' (right of the main panel, default) | 'l' (left) | 'b' (below). Saved in localStorage (optional).
+  let ps = 'r'; try { const s = localStorage.getItem('elita.plistSide'); if (s === 'l' || s === 'r' || s === 'b') ps = s; } catch (e) {}
+  E.plistSide = ps;
+  E.setPlistSide = s => {
+    if (s !== 'l' && s !== 'r' && s !== 'b') return;
+    E.plistSide = s; try { localStorage.setItem('elita.plistSide', s); } catch (e) {}
+    const st = $('stage'); if (st) { st.classList.toggle('pleft', s === 'l'); st.classList.toggle('pbelow', s === 'b'); }
+  };
+  E.setPlistSide(E.plistSide);
+  // start with the list folded on a narrow screen (screen or window narrower than 1000 CSS px): E.foldNarrow = true (default) | false. Applies when the page opens. Saved in localStorage (optional).
+  let fn = true; try { if (localStorage.getItem('elita.foldNarrow') === '0') fn = false; } catch (e) {}
+  E.foldNarrow = fn;
+  E.setFoldNarrow = on => { E.foldNarrow = !!on; try { localStorage.setItem('elita.foldNarrow', on ? '1' : '0'); } catch (e) {} };
+  E.isNarrow = () => Math.min(window.innerWidth, (window.screen && screen.width) || 1e9) < 1000;
   let q = false, used = null;
   function render() {
     q = false;
@@ -123,9 +137,10 @@
   const prev = E.onChange; E.onChange = (n, v) => { if (prev) prev(n, v); later(); };
   new MutationObserver(later).observe($('pname'), {childList: true, characterData: true, subtree: true});
   new MutationObserver(later).observe($('pidx'), {childList: true, characterData: true, subtree: true});
-  // collapse / expand the whole list into a slim strip (not saved: it always starts open)
-  const fold = on => { box.classList.toggle('col', on); $('pcol').setAttribute('aria-expanded', String(!on)); $('pexpd').setAttribute('aria-expanded', String(!on)); (on ? $('pexpd') : $('pcol')).focus(); };
+  // collapse / expand the whole list into a slim strip (the state itself is not saved; it starts open, or folded on a narrow screen when Settings says so)
+  const fold = (on, quiet) => { box.classList.toggle('col', on); $('pcol').setAttribute('aria-expanded', String(!on)); $('pexpd').setAttribute('aria-expanded', String(!on)); if (!quiet) (on ? $('pexpd') : $('pcol')).focus(); };
   $('pcol').onclick = () => fold(true); $('pexpd').onclick = () => fold(false);
+  if (E.foldNarrow && E.isNarrow()) fold(true, true);
   $('onlych').onchange = e => box.classList.toggle('onlych', e.target.checked);
   $('pexp').onclick = () => {
     const cur = $('pname').textContent.replace(/[^\x20-\x7e]/g, '_').trim() || 'patch';
