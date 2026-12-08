@@ -21,6 +21,8 @@
     '<div class="it"><h4>Sound engine</h4><p class="nt" id="setengine"></p></div>' +
     '<div class="it"><h4>Patch Parameters position</h4><div class="sg" id="setside"><button type="button" data-ps="l">Left</button><button type="button" data-ps="r">Right</button><button type="button" data-ps="b">Below</button></div><p class="nt">Where the Patch Parameters list sits: left or right of the main panel, or below it. On a phone or tablet, Left keeps the list at the start of the page, and Below removes the need to scroll sideways.</p></div>' +
     '<div class="it"><h4>Narrow screens</h4><div class="sg" id="setfold"><button type="button" data-fn="1">Start folded</button><button type="button" data-fn="0">Start open</button></div><p class="nt">On a screen or window narrower than 1000 px, the Patch Parameters list starts folded into a slim strip (＋ opens it again). Takes effect the next time the page is opened.</p></div>' +
+    '<div class="it"><h4>Value box focus</h4><div class="sg" id="setvf"><button type="button" data-vf="click">Click only</button><button type="button" data-vf="always">Always</button></div><p class="nt">Click only: dragging a value box in Patch Parameters does not take keyboard focus, so the PC keys keep playing while you drag and afterwards; click a box without moving to type a number. Always: the box takes focus as soon as you press it (the earlier behaviour; the PC keys then stop playing until you click elsewhere).</p></div>' +
+    '<div class="it"><h4>Mouse wheel on values</h4><div class="sg" id="setwh"><button type="button" data-wh="0">Off</button><button type="button" data-wh="1">On</button></div><p class="nt">On: point at a value box in Patch Parameters and turn the wheel to change it (one notch = 1, Shift = 8; wheel up = larger). No focus is needed, so the PC keys keep playing. While On, the wheel over a value box no longer scrolls the list; scroll with the pointer on a label or the scroll bar.</p></div>' +
     '<div class="it"><h4>Value drag</h4><div class="sg" id="setdrag"><button type="button" data-dm="h">Left / right ↔</button><button type="button" data-dm="v">Up / down ↕</button><button type="button" data-dm="off">Off</button></div><p class="nt">Drag on a value box in Patch Parameters to change it (right or up = larger). Hold Shift for coarse steps. A plain click still lets you type.</p></div>' +
     '<div class="it"><h4>Keyboard</h4><div class="sg"><button type="button" id="setkeys">Key config…</button></div><p class="nt">Choose which PC keys play the notes (all 25 keys), shift the octave, switch patches and stop all notes.</p></div>' +
     '</div>';
@@ -30,13 +32,17 @@
     dlg.querySelector('#setengine').textContent = st.ok ? 'Oxo Synth2 core (MIT, © 2026 Francois Chabloz; see THIRD_PARTY_NOTICES.md): a Synth1 recreation tuned against measured renders of the original. Voices, filters, LFOs, arpeggiator and effects run in one AudioWorklet. There is nothing to choose here.' : 'No sound: ' + st.reason + '. The panel works, but no audio is produced. Please use a current Chrome, Edge, Firefox or Safari.';
   };
   const paintFold = () => dlg.querySelectorAll('#setfold button').forEach(x => x.classList.toggle('cur', (x.dataset.fn === '1') === E.foldNarrow));
+  const paintVf = () => dlg.querySelectorAll('#setvf button').forEach(x => x.classList.toggle('cur', x.dataset.vf === E.dragFocus));
+  const paintWh = () => dlg.querySelectorAll('#setwh button').forEach(x => x.classList.toggle('cur', (x.dataset.wh === '1') === E.wheelEdit));
   const paintSide = () => dlg.querySelectorAll('#setside button').forEach(x => x.classList.toggle('cur', x.dataset.ps === E.plistSide));
   const paintDrag = () => dlg.querySelectorAll('#setdrag button').forEach(x => x.classList.toggle('cur', x.dataset.dm === E.dragMode));
-  dlg.querySelector('.tb').onclick = e => { const fd = e.target.closest('#setfold button'); if (fd && E.setFoldNarrow) { E.setFoldNarrow(fd.dataset.fn === '1'); paintFold(); return; }
+  dlg.querySelector('.tb').onclick = e => { const vf = e.target.closest('#setvf button'); if (vf && E.setDragFocus) { E.setDragFocus(vf.dataset.vf); paintVf(); return; }
+    const wh = e.target.closest('#setwh button'); if (wh && E.setWheelEdit) { E.setWheelEdit(wh.dataset.wh === '1'); paintWh(); return; }
+    const fd = e.target.closest('#setfold button'); if (fd && E.setFoldNarrow) { E.setFoldNarrow(fd.dataset.fn === '1'); paintFold(); return; }
     const sd = e.target.closest('#setside button'); if (sd && E.setPlistSide) { E.setPlistSide(sd.dataset.ps); paintSide(); return; }
     const d = e.target.closest('#setdrag button'); if (d && E.setDragMode) { E.setDragMode(d.dataset.dm); paintDrag(); return; }
     if (e.target.closest('#setkeys')) { dlg.close(); if (E.keyconfig) E.keyconfig.open(); } };
   dlg.querySelector('#setclose').onclick = () => dlg.close();
   const tools = document.querySelector('#plist .tools');
-  if (tools) { const b = document.createElement('button'); b.type = 'button'; b.id = 'pset'; b.textContent = 'settings'; b.title = 'settings: Patch Parameters position, value drag direction, sound engine note, keyboard'; tools.appendChild(b); b.onclick = () => { paint(); paintDrag(); paintSide(); paintFold(); dlg.showModal(); }; }
+  if (tools) { const b = document.createElement('button'); b.type = 'button'; b.id = 'pset'; b.textContent = 'settings'; b.title = 'settings: Patch Parameters position, value drag direction, sound engine note, keyboard'; tools.appendChild(b); b.onclick = () => { paint(); paintDrag(); paintSide(); paintFold(); paintVf(); paintWh(); dlg.showModal(); }; }
 })();

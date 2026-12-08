@@ -9,9 +9,9 @@
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
 The panel is built with plain HTML / SVG / CSS and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
 
-> **ver 0.6.5 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
+> **ver 0.6.51 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
 
-Current version: **ver 0.6.5** (see [history.en.md](history.en.md) for what changed)
+Current version: **ver 0.6.51** (see [history.en.md](history.en.md) for what changed)
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -141,6 +141,8 @@ Besides typing, **you can change a value by dragging the mouse over its box** in
 - The direction is chosen in Settings under "Value drag": **left / right (drag right = larger)** (default), **up / down (drag up = larger)** or **off**. The choice is remembered
 - Hold Shift while dragging to move 4 times faster
 - A plain click still lets you type as before (a movement under 3 pixels is not a drag)
+- **Focus:** with Settings > "Value box focus" on **Click only** (default), dragging does not give the box keyboard focus, so the PC keys keep playing while you drag and afterwards. To type a number, click the box without moving (the PC keys then type instead of playing). **Always** gives the box focus as soon as you press it (the earlier behaviour; the PC keys do not play until you click elsewhere)
+- **Mouse wheel:** with Settings > "Mouse wheel on values" **On**, point at a value box and turn the wheel to change it (one notch = 1, Shift = 8; wheel up = larger). No focus is needed. The default is **Off**. While On, the wheel over a value box does not scroll the list (use a label or the scroll bar)
 - Parameters with few steps, such as wave or on/off, need a longer pull per step
 
 ### MIDI input (play from a sequencer in another app or tab)
@@ -232,7 +234,7 @@ ELITA.loadSy1(text)   // load .sy1 text
 
 The only sound engine is the **C++ / Wasm core** (`js/core/core-engine.js`). It receives `ELITA.onChange` and sends the parameters and notes to the core inside one AudioWorklet. Voice allocation, portamento, unison, the arpeggiator, MIDI handling and the effects all run inside the core. The panel and the sound engine are separate, so the engine can be replaced on its own. `js/loader.js` checks the browser at start-up and, if it cannot run the core, prints `console.error('[ELITA] No sound: …')`.
 
-**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Patch Parameters position" (Left / Right / Below; Left or Below suits a phone or tablet; remembered), "Narrow screens" (start with the list folded on a screen narrower than 1000 px; remembered), "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
+**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Patch Parameters position" (Left / Right / Below; Left or Below suits a phone or tablet; remembered), "Narrow screens" (start with the list folded on a screen narrower than 1000 px; remembered), "Value box focus" and "Mouse wheel on values" (how value boxes behave; remembered), "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
 
 Signal path:
 

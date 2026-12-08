@@ -57,5 +57,35 @@ const wide = await pg.evaluate(() => document.getElementById('plist').classList.
 const open2 = async (ctxOpts, pre) => { const c = await b.newContext(ctxOpts); const q = await c.newPage(); if (pre) await q.addInitScript(pre); await q.goto('http://127.0.0.1:' + srv.address().port + '/index.html'); await q.waitForFunction(() => document.getElementById('pidx').textContent === '001/032', null, {timeout: 30000}); const col = await q.evaluate(() => document.getElementById('plist').classList.contains('col')); await c.close(); return col; };
 ok(await open2({viewport: {width: 820, height: 1000}}) === true, 'narrow screen (820), default: the list starts folded');
 ok(await open2({viewport: {width: 820, height: 1000}}, () => localStorage.setItem('elita.foldNarrow', '0')) === false, 'narrow screen with "Start open": the list starts open');
+// (7) value boxes: drag without taking focus, wheel
+await pg.evaluate(() => window.ELITA.engine.start()); await spy();   // the page was reloaded in (5): audio and the spy start again
+const box43 = async () => { const h = await pg.evaluateHandle(() => [...document.querySelectorAll('#plist .r')].find(r => r.querySelector('.no').textContent === '#43').querySelector('input')); await h.scrollIntoViewIfNeeded(); return h; };
+const val43 = () => pg.evaluate(() => window.ELITA.params[43]);
+const evs = () => pg.evaluate(() => window.__ev.filter(e => e.k === 'on').length);
+await pg.evaluate(() => { document.activeElement && document.activeElement.blur(); window.ELITA.setValue(43, 64); window.__ev.length = 0; });
+let bb = await (await box43()).boundingBox(); const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx + 40, cy, {steps: 6});
+await pg.keyboard.down('KeyA'); await pg.waitForTimeout(80); const playedDuring = await evs(); await pg.keyboard.up('KeyA'); await pg.mouse.up(); await pg.waitForTimeout(50);
+const afterDrag = await pg.evaluate(() => ({tag: document.activeElement.tagName, v: window.ELITA.params[43]}));
+ok(afterDrag.v > 64 && afterDrag.tag !== 'INPUT', 'default (Click only): dragging a value box changes it (' + afterDrag.v + ') and takes no focus (' + afterDrag.tag + ')');
+ok(playedDuring >= 1, 'a PC key pressed while the mouse button is held on a value box still plays');
+await pg.evaluate(() => window.__ev.length = 0); await pg.keyboard.down('KeyS'); await pg.waitForTimeout(60); await pg.keyboard.up('KeyS'); ok(await evs() >= 1, 'and still plays after the drag');
+await pg.mouse.click(cx, cy); const clicked = await pg.evaluate(() => ({tag: document.activeElement.tagName, sel: document.activeElement.selectionEnd - document.activeElement.selectionStart > 0}));
+ok(clicked.tag === 'INPUT' && clicked.sel, 'a click without movement focuses the box and selects its number for typing');
+await pg.evaluate(() => window.__ev.length = 0); await pg.keyboard.down('KeyA'); await pg.waitForTimeout(60); await pg.keyboard.up('KeyA'); ok(await evs() === 0, 'while typing in the box the PC keys do not play (as before)');
+await pg.keyboard.press('Escape'); await pg.evaluate(() => document.activeElement.blur());
+await pg.evaluate(() => window.ELITA.setValue(43, 64)); await pg.evaluate(() => window.ELITA.setDragFocus('always'));
+bb = await (await box43()).boundingBox(); await pg.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await pg.mouse.down(); await pg.mouse.move(bb.x + bb.width / 2 + 40, bb.y + bb.height / 2, {steps: 6}); await pg.mouse.up();
+ok((await pg.evaluate(() => document.activeElement.tagName)) === 'INPUT', 'Settings > Always: the box takes focus when dragged (earlier behaviour)');
+await pg.evaluate(() => { document.activeElement.blur(); window.ELITA.setDragFocus('click'); window.ELITA.setValue(43, 64); });
+const aim = async () => { const q = await (await box43()).boundingBox(); await pg.mouse.move(q.x + q.width / 2, q.y + q.height / 2); };   // an Off wheel scrolls the list, so aim again each time
+await aim(); await pg.mouse.wheel(0, -100); await pg.waitForTimeout(50); const w0 = await val43();
+await pg.evaluate(() => window.ELITA.setWheelEdit(true)); await aim(); await pg.mouse.wheel(0, -100); await pg.waitForTimeout(50); const w1 = await val43();
+await aim(); await pg.mouse.wheel(0, 100); await pg.waitForTimeout(50); const w2 = await val43(); await aim(); await pg.keyboard.down('Shift'); await pg.mouse.wheel(0, -100); await pg.keyboard.up('Shift'); await pg.waitForTimeout(50); const w3 = await val43();
+ok(w0 === 64 && w1 === 65 && w2 === 64 && w3 === 72, 'wheel: Off = no change (' + w0 + '); On: up +1 (' + w1 + '), down -1 (' + w2 + '), Shift+up +8 (' + w3 + ')');
+await pg.evaluate(() => { window.ELITA.setWheelEdit(false); window.ELITA.setValue(43, 62); });
+// the new Settings buttons
+await pg.click('#pset'); await pg.click('#setvf button[data-vf="always"]'); const g1 = await pg.evaluate(() => window.ELITA.dragFocus); await pg.click('#setvf button[data-vf="click"]'); await pg.click('#setwh button[data-wh="1"]'); const g2 = await pg.evaluate(() => [window.ELITA.dragFocus, window.ELITA.wheelEdit]); await pg.click('#setwh button[data-wh="0"]'); await pg.click('#setclose');
+ok(g1 === 'always' && g2[0] === 'click' && g2[1] === true, 'Settings buttons set Value box focus and Mouse wheel on values');
 ok(!errs.length, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close(); console.log(fail ? fail + ' FAILED' : 'all passed'); process.exit(fail ? 1 : 0);

@@ -39,6 +39,12 @@
   // drag-to-edit: E.dragMode = 'h' (left-right, right = up) | 'v' (up-down, up = up) | 'off'. Saved in localStorage (optional).
   let dm = 'h'; try { const s = localStorage.getItem('elita.dragMode'); if (s === 'h' || s === 'v' || s === 'off') dm = s; } catch (e) {}
   E.dragMode = dm;
+  // E.dragFocus = 'click' (default: dragging a value box does not take keyboard focus, so the PC keys keep playing; a click without movement focuses it for typing) | 'always' (the box takes focus on press, as before).
+  // E.wheelEdit = false (default) | true (the mouse wheel over a value box changes it; Shift = coarse). Both saved in localStorage (optional).
+  let df = 'click', we = false; try { if (localStorage.getItem('elita.dragFocus') === 'always') df = 'always'; if (localStorage.getItem('elita.wheelEdit') === '1') we = true; } catch (e) {}
+  E.dragFocus = df; E.wheelEdit = we;
+  E.setDragFocus = m => { if (m !== 'click' && m !== 'always') return; E.dragFocus = m; try { localStorage.setItem('elita.dragFocus', m); } catch (e) {} };
+  E.setWheelEdit = on => { E.wheelEdit = !!on; try { localStorage.setItem('elita.wheelEdit', on ? '1' : '0'); } catch (e) {} };
   const HINT = {h: 'drag a value left / right to change it', v: 'drag a value up / down to change it', off: 'drag editing is off (Settings)'};
   E.setDragMode = m => {
     if (m !== 'h' && m !== 'v' && m !== 'off') return;
@@ -78,9 +84,16 @@
         });
         // drag on the box: past 3 px along the chosen axis the value follows the pointer (a plain click still places the caret as before)
         let ds = null;
+        // focus: with dragFocus = 'click' a press does not focus the box (so the PC keys keep playing while you drag or after you let go); it focuses on release only if the pointer did not move
+        const noFocus = () => E.dragMode !== 'off' && E.dragFocus === 'click' && document.activeElement !== inp;
+        inp.addEventListener('mousedown', e => {
+          if (e.button !== 0 || !noFocus()) return;
+          e.preventDefault();                                                   // no focus, no caret
+          const a = document.activeElement; if (a && a !== document.body && a.blur && box.contains(a)) a.blur();   // a box edited earlier gives up its focus too
+        });
         inp.addEventListener('pointerdown', e => {
           if (E.dragMode === 'off' || e.button !== 0) return;
-          ds = {id: e.pointerId, x: e.clientX, y: e.clientY, v: +E.params[no] || 0, on: false};
+          ds = {id: e.pointerId, x: e.clientX, y: e.clientY, v: +E.params[no] || 0, on: false, fresh: noFocus()};
         });
         inp.addEventListener('pointermove', e => {
           if (!ds || e.pointerId !== ds.id) return;
@@ -91,9 +104,19 @@
           commit(o, inp, ds.v + k);
           e.preventDefault();
         });
-        const end = e => { if (!ds || (e && e.pointerId !== ds.id)) return; const was = ds.on; ds = null; o.r.classList.remove('dr'); document.body.classList.remove('dragging-h', 'dragging-v'); if (was) inp.select(); };
+        const end = e => { if (!ds || (e && e.pointerId !== ds.id)) return; const was = ds.on, fresh = ds.fresh; ds = null; o.r.classList.remove('dr'); document.body.classList.remove('dragging-h', 'dragging-v'); if (was) { if (!fresh) inp.select(); } else if (fresh && e && e.type === 'pointerup') inp.focus(); };
         inp.addEventListener('pointerup', end); inp.addEventListener('pointercancel', end); inp.addEventListener('lostpointercapture', end);
         inp.addEventListener('selectstart', e => { if (ds && ds.on) e.preventDefault(); });
+        // mouse wheel over the box (Settings > Mouse wheel on values): one notch = 1 step, Shift = 8; small touchpad deltas add up. Needs no focus.
+        let acc = 0;
+        inp.addEventListener('wheel', e => {
+          if (!E.wheelEdit || e.ctrlKey || e.metaKey) return;
+          e.preventDefault();
+          let d = e.deltaY || e.deltaX; if (e.deltaMode === 1) d *= 40; else if (e.deltaMode === 2) d *= 400;
+          acc += d; if (Math.abs(acc) < 50) return;
+          const dir = acc < 0 ? 1 : -1; acc = 0;                                   // wheel up = larger
+          commit(o, inp, (+E.params[no] || 0) + dir * (e.shiftKey ? 8 : 1));
+        }, {passive: false});
         rows.push(o);
       });
     });

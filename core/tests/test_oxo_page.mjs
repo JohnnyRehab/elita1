@@ -1,4 +1,4 @@
-// Real-page test of v0.6.5 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
+// Real-page test of v0.6.51 (needs Chromium + playwright): the page boots the Oxo core (no Tone.js), a patch loads through Oxo's parser, notes sound, Settings has no sound options.
 // usage: node core/tests/test_oxo_page.mjs
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -98,6 +98,6 @@ ok(lv3 && lv3.l > 0.01, 'a built-in patch sounds in the page (peak L ' + (lv3 &&
   ok(await w() > 300 && await pg.isVisible('#pscroll') && await pg.evaluate(() => document.activeElement.id) === 'pcol', '＋ opens it again');
   await pg.click('#pcol'); ok(await pg.evaluate(() => Object.keys(localStorage).every(k => !/fold|col|collapse/i.test(k))), 'the folded state is not saved'); await pg.click('#pexpd');
 }
-ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.5', 'version label ver 0.6.5');
+ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.51', 'version label ver 0.6.51');
 ok(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close(); console.log(fail ? fail + ' FAILED' : 'all passed'); process.exit(fail ? 1 : 0);

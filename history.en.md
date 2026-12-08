@@ -6,6 +6,15 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.51 — 2026.12.08
+
+**The Patch Parameters value boxes can now be operated while playing with the PC keys.** The sound engine (Wasm) is unchanged.
+
+- **Cause:** dragging a value box gave it keyboard focus and left it there. While a text field has focus, the PC keys are treated as typing and not as playing, so the keys were silent both during and after a drag.
+- **Dragging no longer takes focus (Settings > "Value box focus", default Click only):** dragging does not focus the box, so the PC keys keep playing during and after the drag. To type a number, click the box without moving (without movement it takes focus and selects the number as before). **Always** brings back the earlier behaviour (focus on press).
+- **Mouse wheel changes a value (Settings > "Mouse wheel on values", default Off):** when On, point at a value box and turn the wheel (one notch = 1, Shift = 8, wheel up = larger). No focus is needed. While On, the wheel over a value box does not scroll the list.
+- **Tests:** `core/tests/test_panel_sync.mjs` now checks that the PC keys play during and after a drag, that a click starts typing and the keys then do not play, the Always behaviour, the wheel (Off / On / Shift) and the new Settings buttons.
+
 ## ver 0.6.5 — 2026.12.07
 
 **The Patch Parameters list can be placed where you want it, and several parameter-handling bugs are fixed.** The sound engine (Wasm) is unchanged.

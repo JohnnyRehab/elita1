@@ -9,9 +9,9 @@
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザー。
 画面は自前の HTML / SVG / CSS、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）で作っています。
 
-> **ver 0.6.5（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
+> **ver 0.6.51（試験版）:** 音のエンジンは、実機 Synth1 の出力を計測して作られた [Oxo Synth2](https://github.com/chab/oxo_synth2)（MIT）のエンジンだけです。Synth1 に近づけることが目的ですが、実機との比較は未実施で、完全に同じ音にはなりません。ver 0.6.0 で、旧 Tone.js エンジンと関連ファイルを削除しました。ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ず、コンソールにその旨が出ます。
 
-現在のバージョン: **ver 0.6.5**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
+現在のバージョン: **ver 0.6.51**（更新内容は [history.md](history.md)、英語版は [history.en.md](history.en.md)）
 
 ![ELITA-1](docs/screenshot.png)
 
@@ -141,6 +141,8 @@ Patch Parameters の見出しの右にある **－ ボタン**を押すと、一
 - 向きは Settings の「Value drag」で選びます: **左右（右へ引くと増える）**（初期値）/ **上下（上へ引くと増える）** / **オフ**。選んだ向きは保存されます
 - Shift を押しながらドラッグすると、4 倍の速さで動きます
 - 数値欄をただクリックしたときは、これまで通り入力できます（ドラッグ量が 3 ピクセル未満なら、ドラッグとは見なしません）
+- **フォーカス:** Settings の「Value box focus」が **Click only**（初期値）のときは、ドラッグしても数値欄にキーボードのフォーカスが入らないので、ドラッグ中も、離したあとも、PC キーで演奏できます。数値を打ち込みたいときは、数値欄を動かさずにクリックします（このとき PC キーは演奏されず、入力になります）。**Always** にすると、押した時点でフォーカスが入ります（以前の動作。ほかの場所をクリックするまで PC キーは鳴りません）
+- **マウスホイール:** Settings の「Mouse wheel on values」を **On** にすると、数値欄にポインターを重ねてホイールを回すだけで値が変わります（1 ノッチ = 1、Shift を押すと 8。上へ回すと増える）。フォーカスは要りません。初期値は **Off** です。On の間は、数値欄の上ではホイールで一覧がスクロールしません（ラベルの上かスクロールバーで動かします）
 - wave や on/off のように段数が少ない項目は、1 段あたりの距離を長くしてあります
 
 ### MIDI 入力（別のアプリやタブのシーケンサーから演奏）
@@ -232,7 +234,7 @@ ELITA.loadSy1(text)   // .sy1 のテキストを読み込む
 
 音源は **C++ / Wasm コア**（`js/core/core-engine.js`）だけです。`ELITA.onChange` を受けて、1 つの AudioWorklet の中のコアにパラメーターとノートを送ります。ボイスの割り当て、ポルタメント、unison、アルペジエーター、MIDI の処理、エフェクトは、すべてコアの中で行います。画面と音源が分かれているので、音源だけ差し替えられます。`js/loader.js` が起動時にブラウザーを確かめ、使えないときは `console.error('[ELITA] No sound: …')` を出します。
 
-**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Patch Parameters position」（一覧の置き場所: Left / Right / Below。スマホやタブレットでは Left か Below が便利です。保存されます）、「Narrow screens」（幅 1000px 未満の画面で一覧を畳んだ状態から始めるか。保存されます）、「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
+**Settings**（Patch Parameters 下部の「settings」ボタン）: 音の設定項目はありません。「Patch Parameters position」（一覧の置き場所: Left / Right / Below。スマホやタブレットでは Left か Below が便利です。保存されます）、「Narrow screens」（幅 1000px 未満の画面で一覧を畳んだ状態から始めるか。保存されます）、「Value box focus」と「Mouse wheel on values」（数値欄の操作。保存されます）、「Value drag」（値のドラッグ操作の向き: 左右 / 上下 / オフ）、「Key config…」（PC キーの割り当て）と、サウンドエンジンの案内だけです。コアが使えない・起動できないときは、その理由（`No sound: …`）がここに出ます。
 
 信号経路:
 
