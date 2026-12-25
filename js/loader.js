@@ -13,7 +13,7 @@
   window.ELITA_BOOT = {active: 'core', unsupported};
   if (unsupported) console.error('[ELITA] No sound: this browser cannot run the sound engine (' + unsupported + '). The panel works, but no audio will be produced. Please use a current Chrome, Edge, Firefox or Safari.');
   const files = ['knob.js', 'ui.js', 'bpm.js', 'core/core-engine.js',
-    'keymap.js', 'keys.js', 'voiceind.js', 'patches.js', 'scope.js', 'params.js', 'history.js', 'mml.js', 'log.js', 'midi.js', 'theme.js', 'settings.js', 'keyconfig.js'];
+    'keymap.js', 'keys.js', 'voiceind.js', 'patches.js', 'scope.js', 'params.js', 'history.js', 'mml.js', 'log.js', 'midi.js', 'bridge.js', 'theme.js', 'settings.js', 'keyconfig.js'];
   const base = (document.currentScript && document.currentScript.src || location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + 'js/').replace(/[^/]*$/, '');
   files.forEach(f => document.write('<script src="' + base + f + '"><\/script>'));
 })();
