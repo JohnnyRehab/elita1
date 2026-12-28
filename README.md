@@ -184,6 +184,22 @@ Patch Parameters 下部の「theme」ボタンで、配色のウィンドウが�
 - 選んだテーマと変更した色は、このブラウザに保存されます（`localStorage`）。どこにも送信しません。
 - 仕組み: 色はすべて CSS 変数（`css/style.css` の `:root`）で、`css/themes.css` がテーマごとに上書きし、`js/theme.js` が切り替えとウィンドウを受け持ちます。つまみとオシロスコープも変数を読むので、一緒に変わります。自分のテーマを足すときは、`css/themes.css` に `:root[data-theme="名前"]{ ... }` を書き、`js/theme.js` の `THEMES` に名前を加えます。
 
+### シーケンサー（画面の下、Waveform の下）
+
+「Sequencer ▼」をタップすると開きます（最初は閉じています）。パネルの音色で鳴ります。
+
+- **MML タブ**: MML を書いて Play / Stop。Loop をオンにすると、終わりから繰り返します。
+- **MIDI file タブ**: 「Open .mid」で標準 MIDI ファイル（format 0 / 1）を読み込み、一覧から **1つのトラック**を選んで Play。
+  - 一覧には、名前・チャンネル・音符数・音域が出ます。ドラム（ch10）は薄く `[drum]` と表示されます。
+  - format 0 など、1つのトラックに複数チャンネルがあるときは、Channel で絞れます。
+  - Loop: トラックの終わりを小節の区切りに切り上げた長さで繰り返します。
+  - BPM from file: オンならファイルのテンポで鳴らし、BPM 欄にも反映します。オフなら BPM 欄の値で鳴らします。
+  - Pitch bend: 既定はオフ。コントロールチェンジ（CC）、プログラムチェンジ、SysEx は読み込みません。
+  - 読み込めないもの: SMPTE 時間単位、format 2、4MB を超えるファイル。
+- 音は `engine.rawOn` / `rawOff` で鳴らすので、Arpeggiator がオンでも分解されません。
+- ファイルはこのページの中で読むだけで、どこにも送りません。
+- 実装: `js/smf.js`（MIDI ファイルの解析。DOM なし）、`js/seq.js`（再生と画面）、`css/seq.css`。テスト: `core/tests/test_smf.mjs`。
+
 ## 構成
 
 ```
@@ -212,6 +228,8 @@ elita1/
     ├── params.js       パラメーター一覧（画面右側）
     ├── history.js      画面上部の「UPDATED」をクリックしたときの更新履歴表示（history.md を読む）
     ├── mml.js          MML プレーヤー（アイコンのジングル、`ELITA.mml`）
+    ├── smf.js          MIDI ファイル（.mid）の解析（`ELITA.smf`）
+    ├── seq.js          シーケンサーパネル（MML / MIDI file の再生）
     ├── log.js          セッションログの記録（txt 保存）
     ├── midi.js         MIDI 入力（Web MIDI、CC ラーン、クロック同期）
     ├── theme.js        配色テーマの切り替えと色の編集
