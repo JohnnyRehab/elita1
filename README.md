@@ -198,6 +198,7 @@ Patch Parameters 下部の「theme」ボタンで、配色のウィンドウが�
   - 読み込めないもの: SMPTE 時間単位、format 2、4MB を超えるファイル。
 - 音は `engine.rawOn` / `rawOff` で鳴らすので、Arpeggiator がオンでも分解されません。
 - ファイルはこのページの中で読むだけで、どこにも送りません。
+- MML の書き方: [docs/mml.md](docs/mml.md)（英語版 [docs/mml.en.md](docs/mml.en.md)）。パネルの「?」ボタンでも、簡易版が開きます。
 - 実装: `js/smf.js`（MIDI ファイルの解析。DOM なし）、`js/seq.js`（再生と画面）、`css/seq.css`。テスト: `core/tests/test_smf.mjs`。
 
 ## 構成

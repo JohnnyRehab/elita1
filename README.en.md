@@ -184,6 +184,22 @@ The "theme" button at the bottom of Patch Parameters opens the colour window.
 - The chosen theme and edited colours are saved in this browser (`localStorage`). Nothing is sent anywhere.
 - How it works: all colours are CSS variables (`:root` in `css/style.css`); `css/themes.css` overrides them per theme and `js/theme.js` handles switching and the window. The knobs and the oscilloscope also read the variables, so they change together. To add your own theme, write `:root[data-theme="name"]{ ... }` in `css/themes.css` and add the name to `THEMES` in `js/theme.js`.
 
+### Sequencer (under the waveform)
+
+Tap "Sequencer ▼" to open it (it starts closed). Notes are played with the sound on the panel.
+
+- **MML tab**: write MML, then Play / Stop. With Loop on, it repeats from the end. How to write MML: [docs/mml.en.md](docs/mml.en.md) (Japanese: [docs/mml.md](docs/mml.md)). The "?" button opens a short version, and "Examples" puts a sample into the text box.
+- **MIDI file tab**: "Open .mid" reads a Standard MIDI File (format 0 / 1); pick **one track** from the list and press Play.
+  - The list shows name, channel, note count and range. Drum tracks (ch10) are dimmed and marked `[drum]`.
+  - When one track holds several channels (format 0, for example), Channel narrows it down.
+  - Loop: one loop is the track's end rounded up to a whole bar.
+  - BPM from file: on = play at the file's tempo and set the BPM box; off = play at the value of the BPM box.
+  - Pitch bend: off by default. Control changes, program changes and SysEx are not read.
+  - Not supported: SMPTE time division, format 2, files over 4 MB.
+- Notes go through `engine.rawOn` / `rawOff`, so the arpeggiator does not break them up.
+- Files are only read inside the page; nothing is sent anywhere.
+- Implementation: `js/smf.js` (MIDI file reader, no DOM), `js/seq.js` (playback and panel), `css/seq.css`. Test: `core/tests/test_smf.mjs`.
+
 ## Structure
 
 ```
@@ -212,6 +228,8 @@ elita1/
     ├── params.js       parameter list (right side)
     ├── history.js      update-history viewer shown when "UPDATED" is clicked (reads history.md)
     ├── mml.js          MML player (the icon jingle, `ELITA.mml`)
+    ├── smf.js          MIDI file (.mid) reader (`ELITA.smf`)
+    ├── seq.js          sequencer panel (plays MML / a MIDI file track)
     ├── log.js          session log recording (saved as txt)
     ├── midi.js         MIDI input (Web MIDI, CC learn, clock sync)
     ├── theme.js        colour theme switching and colour editing

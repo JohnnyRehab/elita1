@@ -13,11 +13,20 @@
 #seqbox .seqopen{ margin-bottom:6px; }
 #seqbox .seqopen input{ font-size:0; }
 #seqbox .seqlist{ border:1px solid var(--dk); margin-bottom:6px; max-height:180px; overflow:auto; background:var(--panel); }
-#seqbox .seqtr{ display:block; width:100%; text-align:left; background:transparent; color:var(--ink); border:0; border-bottom:1px solid var(--dk); padding:6px 8px; min-height:32px; font:12px/1.3 ui-monospace,Menlo,Consolas,monospace; cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
-#seqbox .seqtr:last-child{ border-bottom:0; }
+#seqbox .seqtr, #seqbox .seqexb{ display:block; width:100%; text-align:left; background:transparent; color:var(--ink); border:0; border-bottom:1px solid var(--dk); padding:6px 8px; min-height:32px; font:12px/1.3 ui-monospace,Menlo,Consolas,monospace; cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
+#seqbox .seqtr:last-child, #seqbox .seqexb:last-child{ border-bottom:0; }
 #seqbox .seqtr.sel{ background:var(--hi); color:var(--hi-fg); }
 #seqbox .seqtr.empty, #seqbox .seqtr.drum{ opacity:.55; }
 #seqbox .seqopts{ display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin-bottom:6px; }
 #seqbox .seqopts label, #seqbox .seqbar label{ display:inline-flex; align-items:center; gap:4px; min-height:28px; }
 #seqbox select{ font-size:12px; min-height:26px; }
 #seqbox .seqbar{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+#seqbox .seqq{ margin-left:auto; min-width:40px; padding:4px 10px; font-weight:700; }
+#seqbox .seqq.on{ background:var(--hi); color:var(--hi-fg); }
+#seqbox .seqhelp{ border:1px solid var(--dk); background:var(--panel); padding:6px 8px; margin-bottom:6px; }
+#seqbox .seqhl{ display:grid; grid-template-columns:max-content 1fr; gap:2px 10px; margin:0 0 6px; }
+#seqbox .seqhl dt{ font:12px/1.4 ui-monospace,Menlo,Consolas,monospace; font-weight:700; white-space:nowrap; }
+#seqbox .seqhl dd{ margin:0; overflow-wrap:anywhere; }
+#seqbox .seqhn{ margin:0 0 6px; color:var(--ink); opacity:.8; }
+#seqbox .seqhbar, #seqbox .seqask{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+#seqbox .seqex{ margin-bottom:6px; max-height:none; }

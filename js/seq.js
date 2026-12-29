@@ -10,6 +10,19 @@
   const E = window.ELITA, SMF = E.smf, noteName = SMF.noteName;
   const KEY = 'elita1-seq-mml';
   const SAMPLE = "t120 o3 l8 q6 [c g >c e< g >c< e g]2 [f >c f a< >c< f a >c<]2;\no5 l4 q8 e g 'ceg'2 r e d c2";
+  const HELP = [
+    ['c d e f g a b', 'note.  + or # = sharp, - = flat   e.g. f+  b-'],
+    ['c4  c8.  c2', 'length: 4 = quarter, 8 = eighth ...; a dot makes it 1.5x'],
+    ['r4', 'rest'], ['c4&c8', 'tie: the second note continues the first (same pitch)'],
+    ['l8', 'default length for the notes that follow'], ['o4', 'octave 0..8 (o4 c = middle C)'], ['> <', 'one octave up / down'],
+    ['t120', 'tempo, 20..400 (if absent: the BPM box)'], ['v12', 'velocity 0..15'], ['q6', 'gate 1..8: 8 = full length, small = staccato'],
+    ["'ceg'4", 'chord: all notes together, one length'], ['[ ... ]3', 'repeat 3 times (2 if no number)'],
+    [';', 'start another track, played at the same time'], ['// text', 'comment to the end of the line']];
+  const EXAMPLES = [
+    ['1  Do-re-mi (basics)', 't120 o4 l4 c d e f g a b >c2 r2'],
+    ['2  Chords + bass (2 tracks)', "t100 o4 l1 q8 'ceg' 'cfa' 'gb>d' 'ceg';\no2 l4 q6 c c g g f f c c g g d d c c g g"],
+    ['3  Repeat and tie', 't140 o4 l8 [c e g e]4 >c4&c4 r2'],
+    ['4  Rests and staccato', "t120 o4 l8 q3 c r e r g r >c4 r4 <q8 'ceg'2"]];
   let tab = 'mml', loop = true, followBpm = true, bend = false, parsed = null, fileName = '', trackIx = -1, chan = 0;
   let timer = null, active = new Set(), playing = null, restartT = null, posT = null;
   const $ = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -19,14 +32,24 @@
   const box = $('section', 'seqbox'); box.id = 'seqbox'; box.setAttribute('aria-label', 'sequencer');
   const head = $('button', 'seqhead', 'Sequencer \u25BC'); head.type = 'button'; head.setAttribute('aria-expanded', 'false');
   const body = $('div', 'seqbody'); body.hidden = true;
-  const tabs = $('div', 'seqtabs'), tMml = $('button', 'btn on', 'MML'), tMid = $('button', 'btn', 'MIDI file');
-  [tMml, tMid].forEach(b => { b.type = 'button'; tabs.appendChild(b); });
+  const tabs = $('div', 'seqtabs'), tMml = $('button', 'btn on', 'MML'), tMid = $('button', 'btn', 'MIDI file'), tHelp = $('button', 'btn seqq', '?');
+  tHelp.setAttribute('aria-label', 'MML help'); tHelp.setAttribute('aria-expanded', 'false'); tHelp.setAttribute('aria-controls', 'seqhelp');
+  [tMml, tMid, tHelp].forEach(b => { b.type = 'button'; tabs.appendChild(b); });
   const lcd = $('div', 'seqlcd'); lcd.setAttribute('aria-live', 'polite');
   const paneM = $('div', 'seqpane'), paneF = $('div', 'seqpane'); paneF.hidden = true;
   const ta = $('textarea', 'seqta'); ta.rows = 5; ta.spellcheck = false; ta.setAttribute('aria-label', 'MML text');
   try { ta.value = localStorage.getItem(KEY) || SAMPLE; } catch (e) { ta.value = SAMPLE; }
   ['keydown', 'keyup'].forEach(n => ta.addEventListener(n, ev => ev.stopPropagation()));
-  paneM.appendChild(ta);
+  const help = $('div', 'seqhelp'); help.id = 'seqhelp'; help.hidden = true;
+  const hl = $('dl', 'seqhl'); HELP.forEach(h => { hl.appendChild($('dt', null, h[0])); hl.appendChild($('dd', null, h[1])); });
+  const hnote = $('p', 'seqhn', 'Notes use the sound on the panel; the arpeggiator is bypassed. Mistakes are shown in the display when you press Play.');
+  const hbar = $('div', 'seqhbar'), bEx = $('button', 'btn', 'Examples'), bHc = $('button', 'btn', 'Close');
+  [bEx, bHc].forEach(b => { b.type = 'button'; hbar.appendChild(b); });
+  const exl = $('div', 'seqlist seqex'); exl.hidden = true; exl.setAttribute('aria-label', 'examples');
+  const ask = $('div', 'seqask'); ask.hidden = true; ask.setAttribute('role', 'alert');
+  const askT = $('span', null, 'Replace the text?'), askY = $('button', 'btn', 'Yes'), askN = $('button', 'btn', 'No');
+  [askY, askN].forEach(b => { b.type = 'button'; }); ask.append(askT, askY, askN);
+  help.append(hl, hnote, hbar, exl, ask); paneM.append(help, ta);
   const fileLbl = $('label', 'btn seqopen', 'Open .mid'), fileIn = $('input'); fileIn.type = 'file'; fileIn.accept = '.mid,.midi,audio/midi,audio/x-midi'; fileLbl.appendChild(fileIn);
   const list = $('div', 'seqlist'); list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'tracks');
   const opts = $('div', 'seqopts');
@@ -159,11 +182,24 @@
   }
   fileIn.addEventListener('change', () => { const f = fileIn.files && fileIn.files[0]; if (f) openFile(f); fileIn.value = ''; });
 
+  /* ---------- MML help ---------- */
+  let pending = null;
+  const toggleHelp = open => { help.hidden = !open; tHelp.classList.toggle('on', open); tHelp.setAttribute('aria-expanded', open ? 'true' : 'false'); if (!open) { exl.hidden = true; ask.hidden = true; pending = null; } };
+  tHelp.addEventListener('click', () => toggleHelp(help.hidden)); bHc.addEventListener('click', () => { toggleHelp(false); tHelp.focus(); });
+  EXAMPLES.forEach(x => { const b = $('button', 'seqexb', x[0]); b.type = 'button'; b.addEventListener('click', () => {
+    const cur = ta.value.trim(), known = cur === '' || cur === SAMPLE.trim() || EXAMPLES.some(e => e[1].trim() === cur);
+    if (known) { ta.value = x[1]; say('example loaded: ' + x[0].slice(3)); exl.hidden = true; return; }
+    pending = x; ask.hidden = false; askY.focus();
+  }); exl.appendChild(b); });
+  bEx.addEventListener('click', () => { exl.hidden = !exl.hidden; ask.hidden = true; pending = null; });
+  askY.addEventListener('click', () => { if (pending) { ta.value = pending[1]; say('example loaded: ' + pending[0].slice(3)); } pending = null; ask.hidden = true; exl.hidden = true; });
+  askN.addEventListener('click', () => { pending = null; ask.hidden = true; });
+
   /* ---------- tabs / fold ---------- */
   function setTab(t) {
     if (t === tab) return; stop(false); tab = t;
     tMml.classList.toggle('on', t === 'mml'); tMid.classList.toggle('on', t === 'midi');
-    paneM.hidden = t !== 'mml'; paneF.hidden = t !== 'midi'; say(t === 'mml' ? 'MML' : info());
+    paneM.hidden = t !== 'mml'; paneF.hidden = t !== 'midi'; tHelp.hidden = t !== 'mml'; say(t === 'mml' ? 'MML' : info());
   }
   tMml.addEventListener('click', () => setTab('mml')); tMid.addEventListener('click', () => setTab('midi'));
   head.addEventListener('click', () => {
