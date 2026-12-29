@@ -6,6 +6,20 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.6 — 2026.12.29
+
+**A sequencer is added, and the screen is now one page: the panel + a right column.** The sound engine (Wasm) is unchanged. This entry sums up everything since 0.6.51.
+
+- **Sequencer (right side):** plays MML and MIDI files (.mid) with the sound on the panel.
+  - **MML tab:** Play / Stop / Loop. "?" opens the syntax help (click it again to close). "Examples" (right end of the Play row) has 4 basic samples and 6 demos of one tune by part (Strings / Lead / Bass / Piano / Pluck / Drums). How to write MML: `docs/mml.en.md`.
+  - **MIDI file tab:** reads just ONE track, chosen from a list (name, channel, notes, range; drums are marked `[drum]`). For format 0 files you can pick a channel too. Loop, BPM from file, Pitch bend (off by default). CC and the like are not read.
+  - Implementation: `js/smf.js` (reader), `js/seq.js`, `css/seq.css`.
+- **Patch Parameters is gone:** the right column has the Settings / Theme / Export buttons on top and the sequencer below. The number list, "changed only", dragging and wheel editing of values, and the list-position and narrow-screen-fold settings are removed. Settings keeps only the sound engine note and Key config.
+- **Rec (session log) is gone:** `js/params.js`, `js/log.js` and `css/params.css` are deleted; `css/layout.css` and `js/export.js` are added.
+- **Fixed the gap at the top of the screen on phones:** on touch screens and narrow windows the page is no longer centred vertically; it starts at the top.
+- **Receiver for Strudel (`js/bridge.js`, `STRUDEL_BRIDGE.md`):** code in the Strudel REPL (strudel.cc) can play ELITA-1 in another tab. Only strudel.cc is accepted as the sender, and only short MIDI messages (notes, CC, clock) get through.
+- **Tests:** `core/tests/test_smf.mjs` (MIDI file reader) is added. The tests about the list were removed together with the list.
+
 ## ver 0.6.51 — 2026.12.08
 
 **The Patch Parameters value boxes can now be operated while playing with the PC keys.** The sound engine (Wasm) is unchanged.

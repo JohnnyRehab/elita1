@@ -5,6 +5,20 @@
 バージョンを上げるときは、ここに「何をしたか」を追記します（新しいものが上）。
 バージョンの数字は Claude が判断して上げ、上げる前に確認を取ります。表示は `index.html` のバージョン表示と UPDATED の日付です。
 
+## ver 0.6.6 — 2026.12.29
+
+**シーケンサーを追加し、画面を「本体 + 右の列」の一画面にまとめました。** 音のエンジン（Wasm）は変えていません。0.6.51 からの変更を、まとめて記します。
+
+- **シーケンサー（画面の右側）:** MML と MIDI ファイル（.mid）を、パネルの音色で鳴らします。
+  - **MML タブ:** Play / Stop / Loop。「?」で文法のヘルプ（もう一度押すと閉じます）。「Examples」（Play の行の右端）に、基本のサンプル4つと、同じ曲のパート別デモ6つ（Strings / Lead / Bass / Piano / Pluck / Drums）があります。書き方は `docs/mml.md`。
+  - **MIDI file タブ:** 1トラックだけを読み込み、一覧（名前・チャンネル・音符数・音域。ドラムは `[drum]`）から選びます。format 0 はチャンネルも選べます。Loop、BPM from file、Pitch bend（既定はオフ）。CC などは読み込みません。
+  - 実装は `js/smf.js`（解析）、`js/seq.js`、`css/seq.css`。
+- **Patch Parameters を廃止:** 右の列は、上に Settings / Theme / Export のボタン、下にシーケンサーです。数値一覧、「changed only」、数値のドラッグ・ホイール編集、一覧の位置と狭い画面での畳みの設定は、なくなりました。Settings には、音のエンジンの説明とキーコンフィグだけが残ります。
+- **Rec（セッションログ）を廃止:** `js/params.js`、`js/log.js`、`css/params.css` を削除し、`css/layout.css`、`js/export.js` を追加しました。
+- **スマホで画面の上に隙間ができる問題を修正:** タッチ画面と狭い窓では、縦の中央寄せをやめて上詰めにしました。
+- **Strudel から鳴らす受信口（`js/bridge.js`、`STRUDEL_BRIDGE.md`）:** Strudel REPL（strudel.cc）のコードを、別タブの ELITA-1 で鳴らせます。送信元を strudel.cc だけに絞り、音符・CC・クロックの短い MIDI メッセージだけを通します。
+- **テスト:** `core/tests/test_smf.mjs`（MIDI ファイルの解析）を追加しました。一覧に関するテストは、一覧といっしょに外しました。
+
 ## ver 0.6.51 — 2026.12.08
 
 **Patch Parameters の数値欄を、PC キーでの演奏と同時に操作できるようにしました。** 音のエンジン（Wasm）は変えていません。

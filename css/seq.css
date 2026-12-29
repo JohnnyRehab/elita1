@@ -28,10 +28,12 @@
 #seqbox .seqhl dt{ font:12px/1.4 ui-monospace,Menlo,Consolas,monospace; font-weight:700; white-space:nowrap; }
 #seqbox .seqhl dd{ margin:0; overflow-wrap:anywhere; }
 #seqbox .seqhn{ margin:0 0 6px; color:var(--ink); opacity:.8; }
-#seqbox .seqhbar, #seqbox .seqask{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
+#seqbox .seqask{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
 #seqbox .seqex{ margin-bottom:6px; max-height:none; }
 #seqbox .seqpane:not([hidden]){ flex:1; min-height:0; display:flex; flex-direction:column; }
 #seqbox .seqta{ flex:1; min-height:90px; resize:none; }
 #seqbox .seqpane .seqlist:not(.seqex){ flex:1; min-height:60px; max-height:none; }
 #seqbox .seqlcd, #seqbox .seqtabs, #seqbox .seqbar, #seqbox .seqopts, #seqbox .seqopen{ flex:none; }
 #seqbox .seqhelp{ flex:none; max-height:55%; overflow:auto; }
+#seqbox .seqbar .exb{ margin-left:auto; }
+#seqbox .seqex{ flex:none; max-height:45%; overflow:auto; }
