@@ -34,7 +34,7 @@ Current version: **ver 0.6.51** (see [history.en.md](history.en.md) for what cha
 - **Sound engine**: the **Oxo Synth2 core (C++ compiled to Wasm)**; the whole engine runs in one AudioWorklet. There is no switch and no fallback engine. If the browser does not support AudioWorklet / WebAssembly, the panel works but there is no sound (the console and Settings say so). See [core/README.md](core/README.md) (Japanese)
 - **Settings**: value-drag direction, key configuration and a note on the sound engine. There are no sound options (the standard engine is the Oxo Synth2 core)
 - **Themes**: 4 colour themes, with per-colour editing, export and import
-- **MIDI input** (CC learn, BPM sync from MIDI clock), session log, and `.sy1` export
+- **MIDI input** (CC learn, BPM sync from MIDI clock), and `.sy1` export
 - Click "UPDATED" at the top of the screen to see the latest entry of `history.md` (`show all` for the whole history). The in-app viewer shows the Japanese `history.md`; the English version is [history.en.md](history.en.md).
 - On the right, a text list of every parameter of the patch (changed items are highlighted, `changed only` filters the list). **The value fields are input boxes: type a number and press Enter (or click outside the field) to change that parameter.** ↑↓ change it by ±1 (Shift: ±8), Esc cancels. Numbers outside the range are clamped, and only digits can be typed (no letters or symbols; the minus sign is allowed only for key shift). The knobs and the sound follow immediately
 
@@ -83,7 +83,7 @@ Chrome / Edge show a folder picker; Firefox / Safari show a folder upload screen
 
 ### Exporting a patch
 
-The `export .sy1` button in Patch Parameters (right side) saves the current state of the panel as a Synth1 `.sy1` file (it asks for a name and downloads `name.sy1`).
+The "Export" button at the top right (next to Settings and Theme) saves the current state of the panel as a Synth1 `.sy1` file (it asks for a name and downloads `name.sy1`).
 
 - The format is the same as Synth1's (CRLF line endings, the same order as the factory patches). It is written as `ver=113`, #0–#98.
 - Patches of ver 105 and below (all factory patches) are converted on load to the values the real Synth1 shows after loading them (`#21`, `#37`, `#16` / `#18` / `#26` / `#28`, `#54`, `#55`; see history.en.md, 0.5.59). The export therefore matches what Synth1 saves. Versions 106–112 are not converted (unknown).
@@ -126,25 +126,6 @@ Notes are played through `engine.rawOn` / `rawOff`, so MML notes are not broken 
 - Click the patch display (LCD) at the bottom to choose a patch from the selected folder directly (if no folder is selected, it opens the folder picker). ↑↓ to move, Enter to confirm, Esc to close
 - LCD-style buttons go to the next item on click, the previous one on right-click, and also with the wheel. For the Effect / Delay / Chorus type, a click opens a selection list so you can pick directly (right-click and wheel still move one step at a time)
 
-### Folding Patch Parameters
-
-The **－ button** at the right of the Patch Parameters header folds the list into a slim strip (vertical when the list is on the left or right, horizontal when it is below), and the **＋ button** on the strip opens it again. The strip also shows how many parameters differ from their defaults. The main panel does not move.
-
-The folded state itself is not saved: the page starts with the list open. The exception is a screen (or window) narrower than 1000 px: when Settings > "Narrow screens" is "Start folded" (the default), the page starts folded.
-
-Where the list sits is chosen in Settings > "Patch Parameters position": **Left / Right / Below** (remembered). On a phone or tablet, Left puts the list at the start of the page; Below puts it under the main panel at the same width, so no sideways scrolling is needed.
-
-### Drag editing of values (Patch Parameters)
-
-Besides typing, **you can change a value by dragging the mouse over its box** in Patch Parameters. A small `↔` (or `↕`) mark to the right of the box and the pointer shape show that it can be dragged.
-
-- The direction is chosen in Settings under "Value drag": **left / right (drag right = larger)** (default), **up / down (drag up = larger)** or **off**. The choice is remembered
-- Hold Shift while dragging to move 4 times faster
-- A plain click still lets you type as before (a movement under 3 pixels is not a drag)
-- **Focus:** with Settings > "Value box focus" on **Click only** (default), dragging does not give the box keyboard focus, so the PC keys keep playing while you drag and afterwards. To type a number, click the box without moving (the PC keys then type instead of playing). **Always** gives the box focus as soon as you press it (the earlier behaviour; the PC keys do not play until you click elsewhere)
-- **Mouse wheel:** with Settings > "Mouse wheel on values" **On**, point at a value box and turn the wheel to change it (one notch = 1, Shift = 8; wheel up = larger). No focus is needed. The default is **Off**. While On, the wheel over a value box does not scroll the list (use a label or the scroll bar)
-- Parameters with few steps, such as wave or on/off, need a longer pull per step
-
 ### MIDI input (play from a sequencer in another app or tab)
 
 Press "MIDI ●" to the right of the patch display to open the settings panel (Chrome / Edge only; Safari does not support Web MIDI). The first time, the browser asks for permission to use MIDI.
@@ -155,13 +136,6 @@ Press "MIDI ●" to the right of the patch display to open the settings panel (C
 - **CC MAP**: the defaults are CC1 → LFO1 amt, CC74 → filter frq, CC71 → filter res, CC64 → sustain. Right-click a knob → "LEARN CC…", then move a CC on your MIDI device to assign it (Esc cancels). reset / export / import are available. Settings and assignments are saved in this browser.
 - **clock → BPM sync**: calculates the BPM from the MIDI clock (24 ppqn) and shows it in the BPM field (rounded to an integer).
 - The bottom left of the screen shows the receive status (device, last message, BPM from the clock). `ELITA.midi.send([0x90,60,100])` in the console lets you test without a device.
-
-### Session log (record what was played, and share it)
-
-Press "● log" at the bottom of Patch Parameters to start recording, and "■ save log" to save `elita1-log-date-time.txt`.
-Recorded: the notes played (note name, velocity, voice), knob changes (number, name, before / after), patch loads (items that differ from the defaults), MML playback, BPM,
-the output level about every 0.25 s, errors, and the final state (in `.sy1` format). The log is built inside the browser and is not sent anywhere.
-Attach this txt when you want to tell the developer what the sound was doing.
 
 ### Key config (PC key assignments)
 
@@ -177,16 +151,16 @@ Attach this txt when you want to tell the developer what the sound was doing.
 
 ### Themes (switching and editing colours)
 
-The "theme" button at the bottom of Patch Parameters opens the colour window.
+The "Theme" button at the top right opens the colour window.
 - 4 standard themes: Classic (the original colours), Dark, Midnight and Light. They switch instantly on click (no reload).
 - Colour pickers (about 30 colours) change one colour at a time. A changed colour gets a "•". "reset colours" returns to the theme's colours.
 - "export .json" saves the colours to a file and "import .json" loads them (so they can be shared).
 - The chosen theme and edited colours are saved in this browser (`localStorage`). Nothing is sent anywhere.
 - How it works: all colours are CSS variables (`:root` in `css/style.css`); `css/themes.css` overrides them per theme and `js/theme.js` handles switching and the window. The knobs and the oscilloscope also read the variables, so they change together. To add your own theme, write `:root[data-theme="name"]{ ... }` in `css/themes.css` and add the name to `THEMES` in `js/theme.js`.
 
-### Sequencer (under the waveform)
+### Sequencer (the right side of the screen)
 
-Tap "Sequencer ▼" to open it (it starts closed). Notes are played with the sound on the panel.
+It is always open in the right column (the Settings / Theme / Export buttons are above it). Notes are played with the sound on the panel.
 
 - **MML tab**: write MML, then Play / Stop. With Loop on, it repeats from the end. How to write MML: [docs/mml.en.md](docs/mml.en.md) (Japanese: [docs/mml.md](docs/mml.md)). The "?" button opens a short version, and "Examples" puts a sample into the text box.
 - **MIDI file tab**: "Open .mid" reads a Standard MIDI File (format 0 / 1); pick **one track** from the list and press Play.
@@ -210,7 +184,7 @@ elita1/
 │   ├── reset.css
 │   ├── style.css       Synth1-style look
 │   ├── compact.css     layout of the compact version
-│   ├── params.css      look of the parameter list
+│   ├── layout.css      page layout (the synth panel and the right column)
 │   └── themes.css      colour themes
 ├── patches/            the 32 built-in patches (written for ELITA-1; `bank.txt` lists them, see `patches/README.md`)
 ├── docs/               screenshots (screenshot / theme / midi / keyconfig)
@@ -225,15 +199,14 @@ elita1/
     ├── keys.js         keyboard (on-screen / PC keys)
     ├── patches.js      folder selection and patch switching
     ├── scope.js        oscilloscope
-    ├── params.js       parameter list (right side)
     ├── history.js      update-history viewer shown when "UPDATED" is clicked (reads history.md)
     ├── mml.js          MML player (the icon jingle, `ELITA.mml`)
     ├── smf.js          MIDI file (.mid) reader (`ELITA.smf`)
     ├── seq.js          sequencer panel (plays MML / a MIDI file track)
-    ├── log.js          session log recording (saved as txt)
+    ├── export.js       Export button (saves a .sy1)
     ├── midi.js         MIDI input (Web MIDI, CC learn, clock sync)
     ├── theme.js        colour theme switching and colour editing
-    ├── settings.js     Settings window (Patch Parameters position and narrow-screen start state, value-drag direction, Key config and a note on the engine; no sound options)
+    ├── settings.js     Settings window (sound engine note, Key config)
     └── keyconfig.js    Key config window
 ```
 
@@ -252,7 +225,7 @@ ELITA.loadSy1(text)   // load .sy1 text
 
 The only sound engine is the **C++ / Wasm core** (`js/core/core-engine.js`). It receives `ELITA.onChange` and sends the parameters and notes to the core inside one AudioWorklet. Voice allocation, portamento, unison, the arpeggiator, MIDI handling and the effects all run inside the core. The panel and the sound engine are separate, so the engine can be replaced on its own. `js/loader.js` checks the browser at start-up and, if it cannot run the core, prints `console.error('[ELITA] No sound: …')`.
 
-**Settings** (the "settings" button at the bottom of Patch Parameters): there are no sound options. It has "Patch Parameters position" (Left / Right / Below; Left or Below suits a phone or tablet; remembered), "Narrow screens" (start with the list folded on a screen narrower than 1000 px; remembered), "Value box focus" and "Mouse wheel on values" (how value boxes behave; remembered), "Value drag" (direction of drag editing: left/right, up/down or off), "Key config…" (PC key assignments) and a note on the sound engine. If the core cannot run or fails to start, the reason (`No sound: …`) is shown there.
+**Settings** (the "Settings" button at the top right): there are no sound options. It shows a note about the sound engine and has the Key config button.
 
 Signal path:
 

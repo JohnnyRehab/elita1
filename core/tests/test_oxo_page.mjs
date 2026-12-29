@@ -44,31 +44,6 @@ ok(await pg.evaluate(() => document.getElementById('pidx').textContent) === '032
 await pg.evaluate(() => window.ELITA.engine.noteOn(60, 0.9)); await pg.waitForTimeout(800);
 const lv3 = await pg.evaluate(() => window.ELITA.engine.levels()); await pg.evaluate(() => window.ELITA.engine.allOff());
 ok(lv3 && lv3.l > 0.01, 'a built-in patch sounds in the page (peak L ' + (lv3 && lv3.l.toFixed(3)) + ')');
-// drag-to-edit on the Patch Parameters value boxes
-{
-  const drag = async (no, dx, dy, shift) => {
-    const bb = await (await pg.$('#plist .r:has(.no:text-is("#' + no + '")) input.vi')).boundingBox(); const x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
-    if (shift) await pg.keyboard.down('Shift');
-    await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + dx / 2, y + dy / 2, {steps: 4}); await pg.mouse.move(x + dx, y + dy, {steps: 4}); await pg.mouse.up();
-    if (shift) await pg.keyboard.up('Shift'); await pg.waitForTimeout(100);
-  };
-  const val = no => pg.evaluate(n => +window.ELITA.params[n], no);
-  await pg.evaluate(() => { window.ELITA.setValue(5, 50); }); 
-  ok(await pg.evaluate(() => window.ELITA.dragMode) === 'h', 'drag mode defaults to left/right');
-  await drag(5, 25, 0); ok(await val(5) === 60, 'drag right 25px: #5 50 -> ' + await val(5) + ' (expect 60)');
-  await drag(5, -25, 0); ok(await val(5) === 50, 'drag left 25px: back to ' + await val(5));
-  await drag(5, 0, -60); ok(await val(5) === 50, 'horizontal mode ignores vertical drag (' + await val(5) + ')');
-  await pg.evaluate(() => window.ELITA.setValue(5, 120)); await drag(5, 40, 0); ok(await val(5) === 127, 'drag is clamped at the maximum (' + await val(5) + ')');
-  await drag(5, 0, 0); ok(await val(5) === 127, 'a plain click does not change the value');
-  await pg.evaluate(() => window.ELITA.setDragMode('v')); await pg.evaluate(() => window.ELITA.setValue(5, 50));
-  await drag(5, 0, -25); ok(await val(5) === 60, 'up/down mode: drag up 25px -> ' + await val(5) + ' (expect 60)');
-  await drag(5, 40, 0); ok(await val(5) === 60, 'up/down mode ignores horizontal drag');
-  await pg.evaluate(() => window.ELITA.setDragMode('off')); await drag(5, 0, -50); ok(await val(5) === 60, 'off: no change');
-  ok(await pg.evaluate(() => window.ELITA.dragMode) === 'off' && await pg.evaluate(() => localStorage.getItem('elita.dragMode')) === 'off', 'mode is remembered');
-  await pg.evaluate(() => window.ELITA.setDragMode('h')); await pg.evaluate(() => window.ELITA.setValue(0, 1)); await drag(0, 14, 0); ok(await val(0) === 2, 'few-step parameter (wave): 14px = 1 step (' + await val(0) + ')');
-  await pg.click('#pset'); await pg.click('#setdrag button[data-dm="v"]'); ok(await pg.evaluate(() => window.ELITA.dragMode) === 'v' && /Value drag/.test(await pg.evaluate(() => document.getElementById('setdlg').innerText)), 'Settings: Value drag buttons switch the mode');
-  await pg.keyboard.press('Escape'); await pg.evaluate(() => window.ELITA.setDragMode('h'));
-}
 // built-in SVG knobs (NexusUI is gone): drag, wheel, double-click, registration
 {
   const val = no => pg.evaluate(n => +window.ELITA.params[n], no);
@@ -83,20 +58,6 @@ ok(lv3 && lv3.l > 0.01, 'a built-in patch sounds in the page (peak L ' + (lv3 &&
   ok(wv === 61 && await val(5) === 0, 'wheel +1 (' + wv + '), double-click -> default (' + await val(5) + ')');
   ok(await pg.evaluate(() => window.ELITA.dials.length) === nk && await pg.evaluate(() => window.ELITA.dials.every(d => d.element.parentElement.dataset.no !== undefined)), 'every knob is registered (' + nk + ')');
   await pg.evaluate(() => window.ELITA.setValue(12, 99)); ok(await pg.evaluate(() => window.ELITA.dials.find(d => d.element.parentElement.dataset.no === '12').value) === 99, 'setValue moves the knob');
-}
-// fold the Patch Parameters list into a strip (＋/－), not saved
-{
-  const w = async () => (await (await pg.$('#plist')).boundingBox()).width, mx = async () => (await (await pg.$('#main')).boundingBox()).x;
-  const x0 = await mx(); ok(await w() > 300 && await pg.isVisible('#pcol') && !(await pg.isVisible('#pexpd')), 'list starts open with a － button');
-  await pg.click('#pcol'); await pg.waitForTimeout(100);
-  ok(await w() < 40 && await pg.isVisible('#pexpd') && !(await pg.isVisible('#pscroll')), '－ folds it into a slim strip (' + Math.round(await w()) + 'px)');
-  ok(Math.abs(await mx() - x0) < 1, 'the main panel does not move when folded');
-  ok(await pg.evaluate(() => document.activeElement.id) === 'pexpd' && await pg.getAttribute('#pexpd', 'aria-expanded') === 'false', 'focus moves to the ＋ button');
-  await pg.evaluate(() => window.ELITA.setValue(5, 100)); await pg.waitForTimeout(150);
-  ok(+(await pg.textContent('#pchip')) > 0, 'strip shows the changed count (' + await pg.textContent('#pchip') + ')');
-  await pg.click('#pexpd'); await pg.waitForTimeout(100);
-  ok(await w() > 300 && await pg.isVisible('#pscroll') && await pg.evaluate(() => document.activeElement.id) === 'pcol', '＋ opens it again');
-  await pg.click('#pcol'); ok(await pg.evaluate(() => Object.keys(localStorage).every(k => !/fold|col|collapse/i.test(k))), 'the folded state is not saved'); await pg.click('#pexpd');
 }
 ok(await pg.evaluate(() => document.querySelector('h3.version').textContent) === 'ver 0.6.51', 'version label ver 0.6.51');
 ok(errs.length === 0, 'no console errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

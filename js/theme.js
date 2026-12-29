@@ -62,8 +62,7 @@
   #themedlg label.ed span::after{ content:' •'; color:var(--on); }
   #themedlg input[type=color]{ width:34px; height:20px; padding:0; border:1px solid var(--dk); background:none; cursor:pointer; }
   #themedlg .tf{ display:flex; gap:6px; padding:5px 10px; border-top:1px solid var(--dk); background:var(--hd); align-items:center; }
-  #themedlg .tf small{ margin-left:auto; opacity:.8; }
-  #plist .tools button#ptheme{ background:var(--dk); }`;
+  #themedlg .tf small{ margin-left:auto; opacity:.8; }`;
   document.head.appendChild(css);
   const dlg = document.createElement('dialog'); dlg.id = 'themedlg';
   dlg.innerHTML = '<div class="th"><span>Theme</span><button type="button" id="thclose">close</button></div><div class="tb"><div class="tt" id="thlist"></div><div id="thcols"></div></div>' +
@@ -87,7 +86,7 @@
   $('thimp').onclick = () => $('thfile').click();
   $('thfile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = importText(await f.text()); msg(r || 'imported ' + f.name); };
   $('thclose').onclick = () => dlg.close();
-  const tools = document.querySelector('#plist .tools');
-  if (tools) { const b = document.createElement('button'); b.type = 'button'; b.id = 'ptheme'; b.textContent = 'theme'; b.title = 'colour theme / edit colours'; tools.appendChild(b); b.onclick = () => { sync(); dlg.showModal(); }; }
+  const tools = document.querySelector('#side .tools');
+  if (tools) { const b = document.createElement('button'); b.type = 'button'; b.id = 'ptheme'; b.textContent = 'Theme'; b.title = 'colour theme / edit colours'; tools.appendChild(b); b.onclick = () => { sync(); dlg.showModal(); }; }
   paint();
 })();

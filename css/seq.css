@@ -1,8 +1,8 @@
-/* Sequencer panel (js/seq.js): under the waveform. Uses the theme variables, so every theme works. */
-#seqbox{ width:960px; max-width:100%; box-sizing:border-box; margin-top:6px; background:var(--bg); border:1px solid var(--dk); color:var(--ink); font:12px/1.4 "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; }
+/* Sequencer panel (js/seq.js): fills the right column under the Settings / Theme / Export buttons. Uses the theme variables, so every theme works. */
+#seqbox{ flex:1; min-height:0; display:flex; flex-direction:column; box-sizing:border-box; background:var(--bg); border:1px solid var(--dk); color:var(--ink); font:12px/1.4 "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; }
 #seqbox [hidden]{ display:none !important; }
-#seqbox .seqhead{ display:block; width:100%; text-align:left; padding:6px 10px; min-height:32px; background:var(--hd); color:var(--ink); font:700 13px inherit; font-family:inherit; border:0; cursor:pointer; }
-#seqbox .seqbody{ padding:6px 8px 8px; }
+#seqbox .seqhead{ flex:none; padding:5px 10px; background:var(--hd); border-bottom:1px solid var(--dk); font-weight:700; font-size:13px; }
+#seqbox .seqbody{ flex:1; min-height:0; display:flex; flex-direction:column; padding:6px 8px 8px; overflow:auto; }
 #seqbox .seqtabs{ display:flex; gap:4px; margin-bottom:6px; }
 #seqbox .btn{ border:0; font-family:inherit; font-size:12px; min-height:32px; display:inline-flex; align-items:center; justify-content:center; padding:4px 14px; }
 #seqbox .seqtabs .btn:not(.on), #seqbox .seqbar .btn:not(.on){ opacity:.85; }
@@ -30,3 +30,8 @@
 #seqbox .seqhn{ margin:0 0 6px; color:var(--ink); opacity:.8; }
 #seqbox .seqhbar, #seqbox .seqask{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:6px; }
 #seqbox .seqex{ margin-bottom:6px; max-height:none; }
+#seqbox .seqpane:not([hidden]){ flex:1; min-height:0; display:flex; flex-direction:column; }
+#seqbox .seqta{ flex:1; min-height:90px; resize:none; }
+#seqbox .seqpane .seqlist:not(.seqex){ flex:1; min-height:60px; max-height:none; }
+#seqbox .seqlcd, #seqbox .seqtabs, #seqbox .seqbar, #seqbox .seqopts, #seqbox .seqopen{ flex:none; }
+#seqbox .seqhelp{ flex:none; max-height:55%; overflow:auto; }

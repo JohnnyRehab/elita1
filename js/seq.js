@@ -1,4 +1,4 @@
-/* ELITA-1 simple sequencer panel (below the waveform): plays MML text, or ONE track of a Standard MIDI file, with the sound that is on the panel.
+/* ELITA-1 simple sequencer panel (the right column, under the Settings / Theme / Export buttons): plays MML text, or ONE track of a Standard MIDI file, with the sound that is on the panel.
    Tab "MML":        text box + Play / Stop / Loop (uses ELITA.mml, js/mml.js).
    Tab "MIDI file":  Open .mid -> the track list (name, channel, notes, range) -> pick one track (and a channel, for format 0 files) -> Play.
    Options: Loop (one loop = the track's end rounded up to a whole bar), BPM from file (follow the file's tempo; off = use the BPM box),
@@ -34,10 +34,10 @@
   const $ = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
   /* ---------- DOM ---------- */
-  const host = document.getElementById('scopebox'); if (!host) return;
+  const host = document.querySelector('#side .sidein'); if (!host) return;
   const box = $('section', 'seqbox'); box.id = 'seqbox'; box.setAttribute('aria-label', 'sequencer');
-  const head = $('button', 'seqhead', 'Sequencer \u25BC'); head.type = 'button'; head.setAttribute('aria-expanded', 'false');
-  const body = $('div', 'seqbody'); body.hidden = true;
+  const head = $('div', 'seqhead', 'Sequencer');
+  const body = $('div', 'seqbody');
   const tabs = $('div', 'seqtabs'), tMml = $('button', 'btn on', 'MML'), tMid = $('button', 'btn', 'MIDI file'), tHelp = $('button', 'btn seqq', '?');
   tHelp.setAttribute('aria-label', 'MML help'); tHelp.setAttribute('aria-expanded', 'false'); tHelp.setAttribute('aria-controls', 'seqhelp');
   [tMml, tMid, tHelp].forEach(b => { b.type = 'button'; tabs.appendChild(b); });
@@ -71,7 +71,7 @@
   const [loopL] = mkCheck('Loop', loop, v => { loop = v; });
   bar.append(bPlay, bStop, loopL);
   body.append(tabs, lcd, paneM, paneF, bar);
-  box.append(head, body); host.insertAdjacentElement('afterend', box);
+  box.append(head, body); host.appendChild(box);
 
   const say = t => { lcd.textContent = t; };
   const sel = () => (parsed && trackIx >= 0 ? parsed.tracks[trackIx] : null);
@@ -208,10 +208,7 @@
     paneM.hidden = t !== 'mml'; paneF.hidden = t !== 'midi'; tHelp.hidden = t !== 'mml'; say(t === 'mml' ? 'MML' : info());
   }
   tMml.addEventListener('click', () => setTab('mml')); tMid.addEventListener('click', () => setTab('midi'));
-  head.addEventListener('click', () => {
-    body.hidden = !body.hidden; head.textContent = 'Sequencer ' + (body.hidden ? '\u25BC' : '\u25B2'); head.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
-  });
   say('MML: write notes, then Play');
 
-  E.seq = {state: () => ({tab, playing: bPlay.classList.contains('on'), track: trackIx, channel: chan, loop, followBpm, bend, active: active.size}), stop: () => stop(), open: () => { if (body.hidden) head.click(); }};
+  E.seq = {state: () => ({tab, playing: bPlay.classList.contains('on'), track: trackIx, channel: chan, loop, followBpm, bend, active: active.size}), stop: () => stop(), open: () => {}};
 })();
