@@ -130,3 +130,9 @@ body.dragging-v, body.dragging-v *{ cursor:ns-resize !important; user-select:non
 #plist .vt{ writing-mode:vertical-rl; font:700 12px "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; letter-spacing:.08em; }
 #plist .chip{ background:var(--tag); color:var(--on-dk); padding:0 5px; border-radius:7px; font:700 10px ui-monospace,Menlo,monospace; }
 #plist .chip[hidden]{ display:none; }
+
+/* Touch screens / narrow windows: start at the top instead of centring vertically. A phone zooms the 1348px-wide page out, so 100vh becomes far taller than the UI and margin:auto left a big gap above it. */
+@media (pointer:coarse), (max-width:1000px){
+  body{ min-height:0; }
+  #stage{ margin:0 auto; }
+}

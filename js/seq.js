@@ -22,7 +22,13 @@
     ['1  Do-re-mi (basics)', 't120 o4 l4 c d e f g a b >c2 r2'],
     ['2  Chords + bass (2 tracks)', "t100 o4 l1 q8 'ceg' 'cfa' 'gb>d' 'ceg';\no2 l4 q6 c c g g f f c c g g d d c c g g"],
     ['3  Repeat and tie', 't140 o4 l8 [c e g e]4 >c4&c4 r2'],
-    ['4  Rests and staccato', "t120 o4 l8 q3 c r e r g r >c4 r4 <q8 'ceg'2"]];
+    ['4  Rests and staccato', "t120 o4 l8 q3 c r e r g r >c4 r4 <q8 'ceg'2"],
+    ["5  Strings (pad / strings patch)", "t100 o3 l1 v10 q8 [ 'a>ce' 'fa>c' 'ceg' 'gb>d' ]2;\no4 l1 v8 q8 [ e c e d ]2"],
+    ["6  Lead (lead patch)", "t100 o4 l8 v13 q7 [ e a >c< b a4 e4 f a >c4< a4 f4 g >c e4 d c< g4 g b >d4 c< b g4 ]2"],
+    ["7  Bass (bass patch)", "t100 o2 l8 v13 q6 [ a a >a< a e e a r f f >f< f c c f r c c >c< c g g c r g g >g< g d d g r ]2"],
+    ["8  Piano (piano / keys patch)", "t100 o4 v11 q5 [ 'a>ce'8 r8 'a>ce'4 r8 'a>ce'8 r4 'fa>c'8 r8 'fa>c'4 r8 'fa>c'8 r4 'ceg'8 r8 'ceg'4 r8 'ceg'8 r4 'gb>d'8 r8 'gb>d'4 r8 'gb>d'8 r4 ]2;\no2 l1 v10 q8 [ a f c g ]2"],
+    ["9  Pluck (pluck patch)", "t100 o4 l8 v12 q4 [ a >c e a e c< a e f a >c f c< a f c c e g >c< g e c g g b >d g d< b g d ]2"],
+    ["10 Drums (short, percussive patch)", "t100 v13 q2 o1 [ c4 r4 c4 r4 ]8;\nv11 q2 o3 [ r4 d4 r4 d4 ]8;\nv8 q1 o6 [ f+8 ]64"]];
   let tab = 'mml', loop = true, followBpm = true, bend = false, parsed = null, fileName = '', trackIx = -1, chan = 0;
   let timer = null, active = new Set(), playing = null, restartT = null, posT = null;
   const $ = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
