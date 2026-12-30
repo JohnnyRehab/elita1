@@ -43,4 +43,6 @@
   addEventListener('blur', () => { E.allOff(); Object.keys(held).forEach(k => { mark(held[k], false); delete held[k]; }); });
   // first gesture anywhere starts the audio context
   addEventListener('pointerdown', () => E.start(), {once: true});
+  // phones: a long press on a key (or anywhere on the panel) must not open Chrome's long-press menu (download / print ...). Text fields and the knobs' own CC-learn menu (midi.js) keep theirs.
+  document.addEventListener('contextmenu', e => { const t = e.target; if (t.closest && !t.closest('input, textarea, select, [contenteditable="true"], [data-no]')) e.preventDefault(); }, true);
 })();
