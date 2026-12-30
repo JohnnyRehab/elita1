@@ -50,14 +50,24 @@
     async start() {
       if (!this.started) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new Ctx({latencyHint: 'interactive'});           // created inside the user gesture that called start()
-        this.started = (async () => { await this.attach(ctx); await ctx.resume(); document.body.classList.add('audio-on'); })();
+        const ctx = this.live = new Ctx({latencyHint: 'interactive'});   // created inside the gesture that called start()
+        const mark = () => { document.body.classList.toggle('audio-on', ctx.state === 'running'); };
+        ctx.addEventListener('statechange', mark);
+        try { ctx.resume(); } catch (e) { /* retried on every later gesture (see unlock below) */ }
+        // Do not wait for resume() here: on a phone the first touch may only have been a scroll / pinch, which is not a "user activation" (only the finger lifting is),
+        // so resume() can stay pending. The core is attached anyway, and unlock() resumes the context at the next tap.
+        this.started = this.attach(ctx).then(mark).catch(err => { this.started = null; this.live = null; try { ctx.close(); } catch (e) {} throw err; });
       }
       return this.started;
     }
+    // Called on every real activation (pointerup / touchend / click / keydown): bring a suspended / interrupted context back (first tap, returning from another app, screen lock).
+    unlock() { const c = this.live; if (c && c.state !== 'running' && c.state !== 'closed') { try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
+    info() { const c = this.live; return {state: c ? c.state : 'not started', rate: c ? c.sampleRate : 0, ready: !!this.ready, secure: window.isSecureContext, worklet: typeof AudioWorkletNode !== 'undefined', peak: this.status ? Math.max(this.status.l || 0, this.status.r || 0) : null}; }
   }
 
   const eng = new CoreEngine();
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, () => eng.unlock(), true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) eng.unlock(); });
   E.CoreEngine = CoreEngine;                                           // the offline tests create their own instances
   S.POLY = 32; S.UNI_MAX = 8;
   E.engineStatus = {ok: !BOOT.unsupported, reason: BOOT.unsupported || ''};   // Settings shows this; set to ok:false (with the reason) when the core cannot run or fails to start
