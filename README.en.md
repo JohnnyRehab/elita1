@@ -7,260 +7,194 @@
 > - **The sound engine uses [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT License, © 2026 Francois Chabloz).** This project is not affiliated with the author of Oxo Synth2 and is not endorsed by them. The copyright notice and the full license text are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [core/NOTICE-OxoSynth2.md](core/NOTICE-OxoSynth2.md).
 
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
-The panel is built with plain HTML / SVG / CSS and the sound with the engine of Oxo Synth2 (C++ compiled to WebAssembly).
+The panel is plain HTML / SVG / CSS; the sound is the Oxo Synth2 engine (C++ compiled to WebAssembly).
 
-> **ver 0.6.6 (experimental):** the only sound engine is the engine of [Oxo Synth2](https://github.com/chab/oxo_synth2) (MIT), built from measurements of the real Synth1's output. It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical. ver 0.6.0 removed the old Tone.js engine and its files. If the browser does not support AudioWorklet / WebAssembly, there is no sound and the console says so.
+**Current version: ver 0.6.6 (experimental)** / what changed: [history.en.md](history.en.md) (Japanese: [history.md](history.md))
 
-Current version: **ver 0.6.6** (see [history.en.md](history.en.md) for what changed)
+> It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical.
+> If the browser does not support AudioWorklet / WebAssembly, there is no sound (the console says why).
 
 ![ELITA-1](docs/screenshot.png)
 
+The left side is the synth panel (knobs, keyboard, waveform). The right side has the buttons (Settings / Theme / Export) and the sequencer.
+
 | Theme | MIDI input |
 | --- | --- |
-| ![Theme (Dark)](docs/theme.png) | ![MIDI input](docs/midi.png) |
+| ![Theme](docs/theme.png) | ![MIDI input](docs/midi.png) |
 
-"Key config…" in Settings lets you change the PC key assignments (image below).
+| Sequencer (MML) | Sequencer (MIDI file) |
+| --- | --- |
+| ![MML](docs/seq-mml.png) | ![MIDI file](docs/seq-midi.png) |
 
 ![Key config](docs/keyconfig.png)
 
 
 ## Features
 
-- A Synth1-style panel (Oscillators / LFO / Amplifier / Filter / Arpeggiator / Effect / EQ·Pan / Tempo Delay / Chorus / Voice). A compact version without the MIDI section
-- Polyphony (mono / legato, portamento and unison are supported). The voice count follows the patch's poly value (`#94`), up to 32, and unison goes up to 8 voices
-- Loads `.sy1` patches (a single file, or pick a folder and switch with the ↑↓ keys)
-- Play with the on-screen keyboard and the PC keyboard (with octave shift). Can also be played from external MIDI devices and sequencers (MIDI input, CC learn, clock sync)
-- Oscilloscope display of the output waveform
-- **Sound engine**: the **Oxo Synth2 core (C++ compiled to Wasm)**; the whole engine runs in one AudioWorklet. There is no switch and no fallback engine. If the browser does not support AudioWorklet / WebAssembly, the panel works but there is no sound (the console and Settings say so). See [core/README.md](core/README.md) (Japanese)
-- **Settings**: value-drag direction, key configuration and a note on the sound engine. There are no sound options (the standard engine is the Oxo Synth2 core)
-- **Themes**: 4 colour themes, with per-colour editing, export and import
-- **MIDI input** (CC learn, BPM sync from MIDI clock), and `.sy1` export
-- Click "UPDATED" at the top of the screen to see the latest entry of `history.md` (`show all` for the whole history). The in-app viewer shows the Japanese `history.md`; the English version is [history.en.md](history.en.md).
-- On the right, a text list of every parameter of the patch (changed items are highlighted, `changed only` filters the list). **The value fields are input boxes: type a number and press Enter (or click outside the field) to change that parameter.** ↑↓ change it by ±1 (Shift: ±8), Esc cancels. Numbers outside the range are clamped, and only digits can be typed (no letters or symbols; the minus sign is allowed only for key shift). The knobs and the sound follow immediately
+- Synth1-style panel (Oscillators / LFO / Amplifier / Filter / Arpeggiator / Effect / EQ・Pan / Tempo Delay / Chorus / Voice)
+- Polyphonic (mono / legato, portamento, unison)
+- Load `.sy1` patches (one file, or a folder) and export them
+- Play with the on-screen keyboard, the PC keyboard, or a MIDI device
+- **Sequencer** (MML, and one track of a MIDI file)
+- 4 colour themes, output waveform, in-page update history
+- The only sound engine is the Oxo Synth2 core (C++ → Wasm). See [core/README.md](core/README.md)
 
-## Usage
+## How to use
 
-### Starting
+### Start
 
-No build is needed. Some browsers restrict pages opened directly from `file://`, so a simple local server is recommended.
+No build is needed. Open it through a simple server (opening with `file://` does not work in some browsers).
 
 ```bash
 cd elita1
 python3 -m http.server 8000
-# open http://localhost:8000/index.html in the browser
+# open http://localhost:8000/ in the browser
 ```
 
-Everything it needs, including the Wasm core, is bundled, so it works without a network connection.
+Everything is bundled, so it works offline.
+Click the page once or press a key to start the sound (browser autoplay rules).
 
-Click once inside the page or press a key to start the audio (a browser autoplay restriction).
+### Play
 
-### Playing
-
-| Action | Effect |
+| Action | Result |
 | --- | --- |
-| Click a key on the on-screen keyboard | Plays a note |
-| `A W S E D F T G Y H U J K O L P` | Keyboard (one and a half octaves from C; the default, can be changed) |
-| `Z` / `X` (or the `<` `>` buttons) | Octave down / up (the C3–C5 label changes) |
+| Click the on-screen keyboard | Play a note |
+| `A W S E D F T G Y H U J K O L P` | Keyboard (default; can be changed) |
+| `Z` / `X` (or the `<` `>` buttons) | Octave down / up |
 | `↑` / `↓` | Next / previous patch |
 
-The key assignments can be changed in "Key config…" in Settings (next section). While Settings or any other window is open, PC keys do not play notes.
+While Settings or another window is open, the PC keys do not play.
 
-### Loading patches
+### Patches
 
-- The `file` button, or drag and drop a `.sy1` file, loads one patch
-- At start the 32 built-in patches are in the list and number 1 (Glass Needle) is selected (click the patch display or use the up / down arrow keys to change it)
-- The `folder…` button picks a folder containing `.sy1` files (top level only, in name order)
+- Load one with the `file` button, or drop a `.sy1` on the page.
+- At start, patch 1 of the 32 built-in patches (Glass Needle) is selected.
+- `folder…` picks a folder of `.sy1` files (top level only, sorted by name).
+- Switch with `↑` / `↓`, the ▲▼ buttons, or by clicking the patch display (LCD) to choose from a list.
 
-Keys after a folder has been picked:
+### Export (save `.sy1`)
 
-| Key | Action |
-| --- | --- |
-| `↑` | Next patch |
-| `↓` | Previous patch |
+The "Export" button (top right) saves the current panel as `NAME.sy1`.
 
-It wraps around at the ends. The ▲▼ buttons on screen work the same way (▲ = next, ▼ = previous).
-Chrome / Edge show a folder picker; Firefox / Safari show a folder upload screen. The folder has to be picked again after the page is reloaded.
+- The format is the same as Synth1's (`ver=113`, #0–#98).
+- Patch and file names are ASCII only (other characters become `_`).
+- Loading and re-exporting the 128 factory patches gives identical values. Loading an exported file in the real Synth1 has not been checked.
 
-### Exporting a patch
+### Knobs
 
-The "Export" button at the top right (next to Settings and Theme) saves the current state of the panel as a Synth1 `.sy1` file (it asks for a name and downloads `name.sy1`).
+- Drag up/down to change; mouse wheel ±1 (Shift ±8)
+- Double-click to reset to the default
+- Click an Effect / Delay / Chorus type to open a list
 
-- The format is the same as Synth1's (CRLF line endings, the same order as the factory patches). It is written as `ver=113`, #0–#98.
-- Patches of ver 105 and below (all factory patches) are converted on load to the values the real Synth1 shows after loading them (`#21`, `#37`, `#16` / `#18` / `#26` / `#28`, `#54`, `#55`; see history.en.md, 0.5.59). The export therefore matches what Synth1 saves. Versions 106–112 are not converted (unknown).
-- Items that were in a loaded patch but are not on the panel (`#40`, `#50`, `#51`, `#86`–`#89`) are written back unchanged.
-- The patch name and file name are ASCII only (Japanese and other characters become `_`), because Synth1 reads names in the OS character encoding.
-- Loading and then exporting the 128 factory patches gives identical values. However, loading an exported file into the real Synth1 has not been checked yet.
+### Sequencer
 
-### MML (the icon jingle, and playing from the console)
+Always shown on the right. It plays with the panel's sound (the arpeggiator does not split its notes).
 
-Click the icon at the top left (`e1.png`) and a short jingle is played in MML with the current panel sound (the loaded patch).
-`ELITA.mml` (`js/mml.js`) is provided as a base for driving ELITA-1 with MML in the future.
+- **MML tab**: write MML, then Play / Stop. With Loop on, it repeats from the end. "Examples" loads samples (Strings / Lead / Bass / Piano / Pluck / Drums and more). "?" opens a quick syntax list.
+- **MIDI file tab**: "Open .mid" loads a Standard MIDI File (format 0 / 1). Pick **one track** from the list, then Play.
+  - The list shows name, channel, note count and range (drums are marked `[drum]`).
+  - If a track holds several channels, narrow it down with Channel.
+  - BPM from file: on = the file's tempo; off = the BPM box.
+  - Pitch bend: off by default.
+  - Not read: CC, program change, SysEx. Not supported: SMPTE, format 2, files over 4 MB.
+- Files are read inside the page and are never sent anywhere.
+- How to write MML: [docs/mml.en.md](docs/mml.en.md) (Japanese: [docs/mml.md](docs/mml.md))
 
-```js
-ELITA.mml.play("t120 o4 l8 cdefgab>c")   // play (calling it again stops the previous one and restarts)
-ELITA.mml.stop()                          // stop
-ELITA.mml.parse(text)                     // returns {events, duration, warnings} without sound
-```
+### MIDI input
 
-| Syntax | Meaning |
-| --- | --- |
-| `c d e f g a b` | Notes. `+` / `#` raises by a semitone, `-` lowers. Followed by a length (4 = quarter, 8 = eighth, …) and dots, e.g. `c+8.` `e-4` |
-| `r` | Rest |
-| `&` | Tie to the next note of the same pitch, e.g. `c4&c8` |
-| `l8` | Default length |
-| `o4` | Octave (`o4 c` = middle C = MIDI 60). `>` goes up one, `<` goes down one |
-| `t120` | Tempo (the default is the BPM field) |
-| `v12` | Velocity 0–15 (default 12 = 0.8) |
-| `q6` | Gate 1–8 (8 = full length, default 8) |
-| `'ceg'4` | Chord (all at once, one length) |
-| `[ ... ]3` | Repeat (twice if no number) |
-| `;` | Track separator (played at the same time) |
-| `//` | Comment to the end of the line |
+The "MIDI ●" button next to the patch display opens the settings (Chrome / Edge only; Safari has no Web MIDI). The first time, the browser asks for MIDI permission.
 
-Notes are played through `engine.rawOn` / `rawOff`, so MML notes are not broken up by the Arpeggiator even when it is on. The number of simultaneous notes is the voice count (the patch's poly value, up to 32), and beyond it the oldest notes are cut. Ties across chords are not supported.
+- **device / channel**: choose the input device, and OMNI or 1–16.
+- **pitch-bend range**: ±1–±24 semitones. **velocity → amp**: velocity controls volume.
+- **clock → BPM sync**: derives BPM from MIDI clock and shows it in the BPM box.
+- **CC MAP**: by default CC1 → LFO1 amt, CC74 → filter frq, CC71 → filter res, CC64 → sustain. Right-click a knob → "LEARN CC…", then move a CC on your device.
+- Received: notes, velocity, pitch bend, CC, all-notes-off, clock.
+- Settings are saved in this browser. To test without a device, run `ELITA.midi.send([0x90,60,100])` in the console.
 
-### Knob operation
+To play from a sequencer web app in another tab, create a virtual MIDI port (macOS: "IAC Driver"; Windows: loopMIDI, etc.) and choose it on both sides.
+To play from Strudel, see [STRUDEL_BRIDGE.md](STRUDEL_BRIDGE.md) (Japanese).
 
-- Drag (up/down) to change the value, mouse wheel for ±1 (Shift: ±8)
-- Double-click returns to the default value
-- Click the patch display (LCD) at the bottom to choose a patch from the selected folder directly (if no folder is selected, it opens the folder picker). ↑↓ to move, Enter to confirm, Esc to close
-- LCD-style buttons go to the next item on click, the previous one on right-click, and also with the wheel. For the Effect / Delay / Chorus type, a click opens a selection list so you can pick directly (right-click and wheel still move one step at a time)
+### Key config (PC key mapping)
 
-### MIDI input (play from a sequencer in another app or tab)
+Open "Key config…" in Settings.
 
-Press "MIDI ●" to the right of the patch display to open the settings panel (Chrome / Edge only; Safari does not support Web MIDI). The first time, the browser asks for permission to use MIDI.
+- Assign any key to the 25 notes, octave down / up, next / previous patch, and all notes off.
+- Click a key on the diagram (or a function row), then press the PC key you want. `Esc` cancels; `Delete` / `Backspace` clears.
+- Presets: ELITA (default) / DAW style. "reset to default" restores the default.
+- "export .json" / "import .json" save and share it. The mapping is saved in this browser and sent nowhere.
+- Keys are identified by physical key, so keyboard layout and the Japanese IME state do not matter.
 
-- **device**: choose the MIDI input device. To play from a sequencer in another tab (a web app), create a virtual MIDI port (the "IAC Driver" on macOS, loopMIDI or similar on Windows) and set the same port as the sequencer's output and ELITA-1's input.
-- **channel**: OMNI or 1–16. **pitch-bend range**: ±1 to ±24 semitones (this sets the patch's `#40`; loading a patch restores that patch's value, and export includes it). **velocity → amp**: apply velocity to the volume.
-- Received: notes, velocity, pitch bend, CCs (below), CC120 / CC123 (all notes off), MIDI clock.
-- **CC MAP**: the defaults are CC1 → LFO1 amt, CC74 → filter frq, CC71 → filter res, CC64 → sustain. Right-click a knob → "LEARN CC…", then move a CC on your MIDI device to assign it (Esc cancels). reset / export / import are available. Settings and assignments are saved in this browser.
-- **clock → BPM sync**: calculates the BPM from the MIDI clock (24 ppqn) and shows it in the BPM field (rounded to an integer).
-- The bottom left of the screen shows the receive status (device, last message, BPM from the clock). `ELITA.midi.send([0x90,60,100])` in the console lets you test without a device.
+### Theme (colours)
 
-### Key config (PC key assignments)
+The "Theme" button (top right) opens the colour window.
 
-"Key config…" in Settings opens the window.
-- All 25 keys (C3–C5), octave down / up, next / previous patch and all notes off can be given any key you like.
-- Click a key of the diagram (or a function row), then press the PC key you want. For the notes, the next key then waits for input by itself. `Esc` stops, `Delete` / `Backspace` clears that assignment.
-- Pressing a key that is already used elsewhere moves it to the new place (the old assignment becomes empty).
-- Presets: ELITA (default, A W S E …) / DAW style (Z S X D C V …, Q 2 W 3 E …, octave on ← →). "reset to default" returns to the default.
-- Keys that cannot be used: Shift / Ctrl / Alt / Meta, Esc, Tab, Enter, Space, Backspace, Delete, F keys and lock keys, because they would clash with window operation.
-- "export .json" / "import .json" save and share the layout. It is saved in this browser (`localStorage`, `elita1-keys`) and sent nowhere.
-- How it works: keys are identified by the physical key (`KeyboardEvent.code`), so the keyboard layout and the Japanese IME state do not matter. Labels show the character of your actual layout where the browser supports it. `js/keymap.js` holds the data, `js/keyconfig.js` is the window.
-- "reset to defaults" in Settings does not reset the key assignments.
-
-### Themes (switching and editing colours)
-
-The "Theme" button at the top right opens the colour window.
-- 4 standard themes: Classic (the original colours), Dark, Midnight and Light. They switch instantly on click (no reload).
-- Colour pickers (about 30 colours) change one colour at a time. A changed colour gets a "•". "reset colours" returns to the theme's colours.
-- "export .json" saves the colours to a file and "import .json" loads them (so they can be shared).
-- The chosen theme and edited colours are saved in this browser (`localStorage`). Nothing is sent anywhere.
-- How it works: all colours are CSS variables (`:root` in `css/style.css`); `css/themes.css` overrides them per theme and `js/theme.js` handles switching and the window. The knobs and the oscilloscope also read the variables, so they change together. To add your own theme, write `:root[data-theme="name"]{ ... }` in `css/themes.css` and add the name to `THEMES` in `js/theme.js`.
-
-### Sequencer (the right side of the screen)
-
-It is always open in the right column (the Settings / Theme / Export buttons are above it). Notes are played with the sound on the panel.
-
-- **MML tab**: write MML, then Play / Stop. With Loop on, it repeats from the end. How to write MML: [docs/mml.en.md](docs/mml.en.md) (Japanese: [docs/mml.md](docs/mml.md)). The "?" button opens a short version, and "Examples" puts a sample into the text box.
-- **MIDI file tab**: "Open .mid" reads a Standard MIDI File (format 0 / 1); pick **one track** from the list and press Play.
-  - The list shows name, channel, note count and range. Drum tracks (ch10) are dimmed and marked `[drum]`.
-  - When one track holds several channels (format 0, for example), Channel narrows it down.
-  - Loop: one loop is the track's end rounded up to a whole bar.
-  - BPM from file: on = play at the file's tempo and set the BPM box; off = play at the value of the BPM box.
-  - Pitch bend: off by default. Control changes, program changes and SysEx are not read.
-  - Not supported: SMPTE time division, format 2, files over 4 MB.
-- Notes go through `engine.rawOn` / `rawOff`, so the arpeggiator does not break them up.
-- Files are only read inside the page; nothing is sent anywhere.
-- Implementation: `js/smf.js` (MIDI file reader, no DOM), `js/seq.js` (playback and panel), `css/seq.css`. Test: `core/tests/test_smf.mjs`.
+- 4 built-in themes: Classic / Dark / Midnight / Light. Click to switch at once.
+- About 30 colours can be changed one by one with a colour picker; "export .json" / "import .json" share them.
+- Settings are saved in this browser and sent nowhere.
+- To add your own theme, write `:root[data-theme="name"]{ ... }` in `css/themes.css` and add the name to `THEMES` in `js/theme.js`.
 
 ## Structure
 
 ```
 elita1/
-├── index.html          main page (panel + keyboard + waveform + parameter list)
-├── core/               the C++ DSP core (Oxo Synth2 in `oxo/` plus the glue `oxo_core.cpp`), build script, tests, README
-├── css/
-│   ├── reset.css
-│   ├── style.css       Synth1-style look
-│   ├── compact.css     layout of the compact version
-│   ├── layout.css      page layout (the synth panel and the right column)
-│   └── themes.css      colour themes
-├── patches/            the 32 built-in patches (written for ELITA-1; `bank.txt` lists them, see `patches/README.md`)
-├── docs/               screenshots (screenshot / theme / midi / keyconfig)
-├── img/                icon (e1.png) and waveform icons (SVG)
+├── index.html          main page (panel, keyboard, waveform, sequencer)
+├── core/               C++ DSP core (Oxo Synth2's `oxo/` plus glue code), build scripts, tests
+├── css/                style / compact / layout (page layout) / seq (sequencer) / themes (colours), etc.
+├── patches/            32 built-in patches (newly made for ELITA-1; see `patches/README.md`)
+├── docs/               screenshots and the MML guide (mml.md / mml.en.md)
+├── img/                icon (e1.png) and waveform icons
 └── js/
-    ├── loader.js       checks that the browser can run the Wasm core and loads the scripts in order (console message if it cannot)
-    ├── core/           the browser side of the C++ / Wasm core (core-engine.js, core-worklet.js, the built oxo_core.wasm)
-    ├── knob.js         SVG knob (replaces the NexusUI Dial used up to ver 0.6.2)
-    ├── ui.js           the panel; registers every knob by its Synth1 parameter number
-    ├── bpm.js          the BPM box (`ELITA.setBpm` / `ELITA.bpm`)
-    ├── keymap.js       PC key assignment data (ELITA.keymap)
-    ├── keys.js         keyboard (on-screen / PC keys)
-    ├── patches.js      folder selection and patch switching
-    ├── scope.js        oscilloscope
-    ├── history.js      update-history viewer shown when "UPDATED" is clicked (reads history.md)
-    ├── mml.js          MML player (the icon jingle, `ELITA.mml`)
-    ├── smf.js          MIDI file (.mid) reader (`ELITA.smf`)
-    ├── seq.js          sequencer panel (plays MML / a MIDI file track)
-    ├── export.js       Export button (saves a .sy1)
-    ├── midi.js         MIDI input (Web MIDI, CC learn, clock sync)
-    ├── theme.js        colour theme switching and colour editing
-    ├── settings.js     Settings window (sound engine note, Key config)
-    └── keyconfig.js    Key config window
+    ├── loader.js       checks browser support, loads the scripts in order
+    ├── core/           browser side of the Wasm core (core-engine.js, core-worklet.js, oxo_core.wasm)
+    ├── ui.js, knob.js  panel and knobs
+    ├── keys.js, keymap.js, keyconfig.js   keyboard and PC key mapping
+    ├── patches.js      folder choice and patch switching
+    ├── midi.js         MIDI input
+    ├── mml.js          MML player
+    ├── smf.js          MIDI file parser
+    ├── seq.js          sequencer panel and playback
+    ├── export.js       Export (.sy1 saving)
+    ├── theme.js, settings.js, history.js, scope.js, bpm.js   themes, settings, history, waveform, BPM
+    └── bridge.js       receiver for Strudel (STRUDEL_BRIDGE.md)
 ```
 
 ### How it works
 
-The panel (`ui.js`) manages every knob by its Synth1 parameter number (0–98) and exposes it as `window.ELITA`.
+The panel (`ui.js`) manages every knob by its Synth1 parameter number (0–98) and exposes `window.ELITA`.
 
 ```js
 ELITA.params          // current values { number: value }
-ELITA.onChange        // (number, value) => {} called every time a knob moves
-ELITA.set(no, value)  // set a value without the callback (clamped to the range)
-ELITA.setValue(no, v) // set a value and notify the engine (MIDI and the input boxes use this). ELITA.params is the only owner of the state
-ELITA.check()         // check that the display and the values agree (list of mismatches, empty = all agree)
+ELITA.setValue(no, v) // set a value and tell the engine
 ELITA.loadSy1(text)   // load .sy1 text
+ELITA.exportSy1()     // current state as .sy1 text
+ELITA.mml.play(text)  // play MML (ELITA.mml.stop() stops it)
 ```
 
-The only sound engine is the **C++ / Wasm core** (`js/core/core-engine.js`). It receives `ELITA.onChange` and sends the parameters and notes to the core inside one AudioWorklet. Voice allocation, portamento, unison, the arpeggiator, MIDI handling and the effects all run inside the core. The panel and the sound engine are separate, so the engine can be replaced on its own. `js/loader.js` checks the browser at start-up and, if it cannot run the core, prints `console.error('[ELITA] No sound: …')`.
+The sound comes only from the C++ / Wasm core, running inside one AudioWorklet. Voices, portamento, unison, the arpeggiator and the effects are all inside the core. The voice count follows the patch's poly value (up to 32); unison is up to 8.
 
-**Settings** (the "Settings" button at the top right): there are no sound options. It shows a note about the sound engine and has the Key config button.
-
-Signal path:
+Signal flow:
 
 ```
-(the Synth1 signal path; the Oxo core follows this flow inside)
 [OSC1 | OSC2 | RING | SYNC | NOISE | SUB] → Filter (+Filter Env) → Sat → Amp (+Amp Env) → voice sum
   → Master → EQ → Chorus → Delay → Pan → Limiter → SoftClip → output
 LFO1 / LFO2 (shared by all voices) and the Mod Envelope (per voice) modulate pitch / filter / amp / P/W / FM
 ```
 
-### The `.sy1` format
+A `.sy1` file has the patch name on line 1, `color=…` on line 2, `ver=…` on line 3, then `number,value` lines. Missing items get default values.
 
-Line 1 is the patch name, line 2 is `color=…`, line 3 is `ver=…`, and the rest are `number,value` lines. The number of items depends on `ver` (75 / 87 / 99 items for 106 / 108 / 113); missing items are filled with defaults.
+## Known issues and limits
 
-## Known issues and limitations
-
-- **A comparison with the real Synth1 is still to be done.** The sound is left to Oxo Synth2's recreation and will not be identical.
-- **What has been verified for the core:** automated tests in Node (the 32 built-in patches, fuzzing with random `.sy1` files and arguments) and a real-page test in Chromium (playwright). Safari and Firefox have not been checked.
-- **When there is no sound:** in a browser without AudioWorklet / WebAssembly (bulk memory) the panel works but there is no sound. The console shows `[ELITA] No sound: …`.
-- **Voices and unison:** the voice count follows the patch's poly value (`#94`), up to 32, and unison goes up to 8 voices. The CPU load of many voices + unison + effects differs from device to device (no benchmark yet).
-- **MIDI:** input works only in browsers that support Web MIDI (only Chromium has been tested). MIDI output and program change are not supported.
-- **Screen:** laid out for a desktop screen and not optimised for a phone in portrait. Touch playing works with the on-screen keyboard.
-- **`.sy1` export:** loading an exported file into the real Synth1 has not been tried yet.
-- The meaning of the parameter values follows Oxo Synth2's implementation ([core/README.md](core/README.md), in Japanese).
+- It has not been compared with the real Synth1 yet.
+- Safari and Firefox are untested (automated tests run on Node and Chromium).
+- MIDI input needs a browser with Web MIDI. MIDI output and program change are not supported.
+- The page is designed for a desktop screen of about 1368 × 830. It opens on phones, but is not optimised for them.
+- The sequencer plays everything with the panel's single sound (no per-part sounds).
 
 ## Ideas for later
 
-- Test on Safari / Firefox, and compare with recordings of the real Synth1
-- Switching patches with MIDI program change, MIDI output
-- Remembering the last folder
-- A spectrum display
-
-## Update history
-
-See [history.en.md](history.en.md) (Japanese: [history.md](history.md)). Clicking "UPDATED" at the top of the screen shows the latest entry on screen, in Japanese (it cannot be read when opened directly with `file://`, so open it through a simple server).
+- Check Safari / Firefox, and compare with recordings of the real Synth1
+- Patch switching by MIDI program change, MIDI output
+- Spectrum display
 
 ## Acknowledgements
 

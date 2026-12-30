@@ -30,13 +30,15 @@
   /* ---------- small status line (bottom right) ---------- */
   const el = document.createElement('div');
   el.id = 'bridgestat';
-  el.style.cssText = 'position:fixed;right:8px;bottom:4px;font:11px/1.3 monospace;opacity:.75;pointer-events:none;z-index:50;display:none;text-align:right';
-  document.body.appendChild(el);
+  el.style.cssText = 'font:11px/1.3 monospace;opacity:.75;pointer-events:none;display:none;text-align:right;order:9;margin-left:auto;align-self:center';
+  const tools = document.querySelector('#side .tools');                  // sits in the button row, so it never covers the sequencer
+  if (tools) tools.appendChild(el);
+  else { el.style.cssText += ';position:fixed;right:8px;bottom:4px;z-index:50'; document.body.appendChild(el); }
   let connected = false, count = 0, lastShown = 0;
   const audioOn = () => document.body.classList.contains('audio-on');
   function show(extra) {
     el.style.display = 'block';
-    el.textContent = 'STRUDEL BRIDGE ' + (connected ? '\u25CF' : '\u25CB') + (extra ? ' ' + extra : '') + (connected && !audioOn() ? '  \u2014 tap this page once to start audio' : '');
+    el.textContent = 'BRIDGE ' + (connected ? '\u25CF' : '\u25CB') + (extra ? ' ' + extra : '') + (connected && !audioOn() ? ' \u2014 tap once for audio' : '');
   }
 
   /* ---------- audio needs one user gesture in this tab ---------- */
@@ -58,6 +60,6 @@
   if (window.opener && window.opener !== window) {
     ALLOWED.forEach(o => { try { window.opener.postMessage({type: READY, v: 1}, o); } catch (e) {} });
   }
-  show('waiting for Strudel');
+  show('waiting');
   E.bridge = {allowed: ALLOWED.slice(), state: () => ({connected, count, audioOn: audioOn()})};
 })();

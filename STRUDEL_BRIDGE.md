@@ -23,7 +23,7 @@ Strudel (strudel.cc)                                   ELITA-1 (あなたの Git
 
 4. **Settings → Pages**。Source を *Deploy from a branch*、Branch を `main` / `(root)` にして **Save**。
 5. 数分待つと `https://<自分のユーザー名>.github.io/<リポジトリ名>/` で開けます。ELITA-1 の画面が出れば成功です。
-   画面右下に `STRUDEL BRIDGE ○ waiting for Strudel` と出ていれば、追加分も読み込まれています。
+   画面右上のボタンの右に `BRIDGE ○ waiting` と出ていれば、追加分も読み込まれています。
 
 ## 2. Strudel の prebake に貼る
 
@@ -53,7 +53,7 @@ CC は ELITA-1 の CC マップ (CC74 = フィルター、CC1 = LFO など) が�
 |---|---|
 | ELITA-1 のタブが開かない | ポップアップがブロックされています。サイトの設定でポップアップを許可し、もう一度実行する。 |
 | 開くが鳴らない | ELITA-1 の右下が `tap this page once` のままなら、そのタブを1回タップする。 |
-| 右下が `waiting for Strudel` のまま | Strudel の URL が `https://strudel.cc` か確認 (それ以外のドメインは受け付けません)。`ELITA_URL` の綴りも確認。 |
+| `BRIDGE ○ waiting` のまま | Strudel の URL が `https://strudel.cc` か確認 (それ以外のドメインは受け付けません)。`ELITA_URL` の綴りも確認。 |
 | タブを閉じてしまった | Strudel のコンソールに `ELITA-1 tab was closed` と出ます。Strudel をタップしてから `__tabBridge.open()` を実行するか、ページを再読み込みする。 |
 | 拍がずれる / ぶつぶつ切れる | Strudel が裏に回っています。Strudel のタブを手前にする。 |
 | `midi('Tab Bridge')` でエラー | prebake の貼り付けが、MIDI を使う行より上にあるか確認。 |
