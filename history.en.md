@@ -6,6 +6,17 @@ When the version is raised, what was done is added here (newest first).
 Claude decides when to raise the version number and asks for confirmation first. The version shown on screen is the version label and the UPDATED date in `index.html`.
 The in-app "UPDATED" window reads the Japanese `history.md`; this file is the English copy.
 
+## ver 0.6.7 — 2026.12.30
+
+**The title is changed, and the sound and touch problems on phones (Android) are fixed.** The sound engine (Wasm) is unchanged.
+
+- **Title:** the top of the page now reads "Elita-1" + "A Web Synth Made with Respect for Synth1 (via Claude AI)" (the browser tab title is the same).
+- **Starting the sound (phones):** on phones the sound could stay off depending on the timing and kind of the first touch, so starting can now be retried. The sound is resumed on every tap or key press, on returning from another app, and after the screen lock. If starting fails, the next tap tries again (`js/core/core-engine.js`).
+- **"Audio check" in Settings:** shows the audio state (running / suspended), the sample rate, whether the core is ready, whether the page is https, whether AudioWorklet exists, and the output level. Use it to find out why there is no sound (`js/settings.js`).
+- **Long-press menu suppressed:** a long press on the keyboard (or elsewhere on the panel) no longer opens the browser's "Download" / "Print" menu. Text fields and the knobs' CC-learn menu work as before (`js/keys.js`).
+- **Strudel bridge label:** "BRIDGE ○ waiting" moved from the bottom right to the right end of the top button row (it covered the sequencer buttons).
+- **README and screenshots:** both languages are rewritten in shorter sentences and the images are replaced with the current screen. Sequencer images (MML / MIDI file) are added.
+
 ## ver 0.6.6 — 2026.12.29
 
 **A sequencer is added, and the screen is now one page: the panel + a right column.** The sound engine (Wasm) is unchanged. This entry sums up everything since 0.6.51.

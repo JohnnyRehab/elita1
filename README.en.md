@@ -9,7 +9,7 @@
 A free synthesizer for auditioning Synth1 patches (`.sy1`) in the browser.
 The panel is plain HTML / SVG / CSS; the sound is the Oxo Synth2 engine (C++ compiled to WebAssembly).
 
-**Current version: ver 0.6.6 (experimental)** / what changed: [history.en.md](history.en.md) (Japanese: [history.md](history.md))
+**Current version: ver 0.6.7 (experimental)** / what changed: [history.en.md](history.en.md) (Japanese: [history.md](history.md))
 
 > It aims to get close to Synth1, but it has not been compared with the real thing yet and will not sound identical.
 > If the browser does not support AudioWorklet / WebAssembly, there is no sound (the console says why).

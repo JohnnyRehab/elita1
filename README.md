@@ -9,7 +9,7 @@
 Synth1 のパッチ（`.sy1`）をブラウザで試聴するための、フリーのシンセサイザーです。
 画面は自前の HTML / SVG / CSS、音は Oxo Synth2 のエンジン（C++ を WebAssembly にしたもの）です。
 
-**現在のバージョン: ver 0.6.6（試験版）** ／ 更新内容: [history.md](history.md)（英語版 [history.en.md](history.en.md)）
+**現在のバージョン: ver 0.6.7（試験版）** ／ 更新内容: [history.md](history.md)（英語版 [history.en.md](history.en.md)）
 
 > Synth1 に近づけることが目的ですが、実機との比較はまだしていません。完全に同じ音にはなりません。
 > ブラウザーが AudioWorklet / WebAssembly に対応していないときは、音が出ません（コンソールに理由が出ます）。
